@@ -108,6 +108,16 @@ const translations: Record<string, string> = {
   Contact: 'Twandikire',
   'Staff Login': 'Kwinjira kw’abakozi',
   'Check Room Availability': 'Reba niba icyumba gihari',
+  'Guest stories': 'Inkuru z’abashyitsi',
+  'Loved by our guests.': 'Bakunzwe n’abashyitsi bacu.',
+  'Real words from people who stayed with us in Kigali.': 'Amagambo nyayo y’abantu bacumbitse iwacu i Kigali.',
+  'guest reviews': 'ibitekerezo by’abashyitsi',
+  'Write a review': 'Andika igitekerezo',
+  'Reviews are hosted on Google Maps.': 'Ibitekerezo biba kuri Google Maps.',
+  'Response from the owner': 'Igisubizo cya nyir’inzu',
+  'Recent guest': 'Umushyitsi wa vuba',
+  'Just now': 'Ubu',
+  '6 months ago': 'Hashize amezi 6',
 }
 
 type LanguageContextValue = { language: Language; setLanguage: (language: Language) => void; t: (text: string) => string }

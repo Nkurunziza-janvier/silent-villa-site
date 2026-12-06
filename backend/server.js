@@ -47,7 +47,13 @@ const uploadDir = path.resolve(dirname, '../public/uploads')
 const mediaDir = path.resolve(dirname, '../public/media')
 fs.mkdirSync(uploadDir, { recursive: true })
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }))
+// CLIENT_ORIGIN accepts a comma-separated list, e.g. "http://localhost:5173,http://localhost:5174",
+// so a Vite dev server that picked a different port cannot silently break API requests.
+const clientOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+app.use(cors({ origin: clientOrigins }))
 app.use(express.json({ limit: '1mb' }))
 app.use('/api', (_req, res, next) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')

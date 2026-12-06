@@ -21,6 +21,7 @@ import {
   Phone,
   Play,
   ShieldCheck,
+  Star,
   Users,
   Wifi,
   X,
@@ -381,6 +382,176 @@ function GalleryPage({
         </div>
       </section>
     </main>
+  )
+}
+
+const reviewItems = [
+  {
+    id: 'nj',
+    name: 'Nkurunziza Janvier',
+    initials: 'NJ',
+    meta: 'Recent guest',
+    time: 'Just now',
+    isNew: true,
+    rating: 5,
+    text: 'you are the best i have ever seen good service customer care and respect for you customer really it is beautiful place to feel safe',
+    ownerResponse: '',
+  },
+  {
+    id: 'ib',
+    name: 'Isiaka Baba Elega',
+    initials: 'IB',
+    meta: 'Local Guide · 74 reviews · 5 photos',
+    time: '6 months ago',
+    isNew: false,
+    rating: 5,
+    text: 'Lodge there and have a good time on my visit to Kigali,well secure and give you a good customer service',
+    ownerResponse: 'Thanks',
+  },
+]
+
+function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((value) => (
+        <Star
+          key={value}
+          size={size}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          className={
+            value <= Math.round(rating)
+              ? 'fill-amber-400 text-amber-400'
+              : 'fill-slate-200 text-slate-300'
+          }
+        />
+      ))}
+    </span>
+  )
+}
+
+function ReviewsSection() {
+  const { t } = useLanguage()
+  const total = reviewItems.length
+  const average = (reviewItems.reduce((sum, review) => sum + review.rating, 0) / total).toFixed(1)
+  const distribution = [5, 4, 3, 2, 1].map((value) => ({
+    value,
+    count: reviewItems.filter((review) => review.rating === value).length,
+  }))
+
+  return (
+    <section
+      id="reviews"
+      className="scroll-mt-24 border-t border-slate-100 bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
+    >
+      <div className="mx-auto max-w-7xl">
+        <Reveal>
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">{t('Guest stories')}</p>
+            <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+              {t('Loved by our guests.')}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              {t('Real words from people who stayed with us in Kigali.')}
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8">
+          {/* Rating summary */}
+          <Reveal>
+            <div className="flex h-full flex-col rounded-2xl border border-slate-100 bg-slate-50 p-6 sm:p-8">
+              <div className="flex items-end gap-3">
+                <p className="font-manrope text-6xl leading-none text-slate-900">{average}</p>
+                <div className="pb-1">
+                  <Stars rating={Number(average)} size={16} />
+                  <p className="mt-1 text-xs text-slate-500">
+                    {total} {t('guest reviews')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-2">
+                {distribution.map(({ value, count }) => {
+                  const percent = total ? Math.round((count / total) * 100) : 0
+                  return (
+                    <div key={value} className="flex items-center gap-3 text-xs text-slate-500">
+                      <span className="w-3 text-right font-medium text-slate-600">{value}</span>
+                      <Star size={12} aria-hidden="true" className="fill-amber-400 text-amber-400" />
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+                        <span
+                          className="block h-full rounded-full bg-amber-400"
+                          style={{ width: `${percent}%` }}
+                        />
+                      </span>
+                      <span className="w-4 text-right">{count}</span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <a
+                href="https://maps.google.com/?q=227V%2BFJ+Kigali"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+              >
+                {t('Write a review')} <ArrowRight size={15} />
+              </a>
+              <p className="mt-3 text-center text-[11px] text-slate-400">
+                {t('Reviews are hosted on Google Maps.')}
+              </p>
+            </div>
+          </Reveal>
+
+          {/* Review cards */}
+          <div className="grid gap-5 sm:gap-6">
+            {reviewItems.map((review, index) => (
+              <Reveal key={review.id} delay={0.06 * (index + 1)}>
+                <article className="h-full rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-teal/10 font-manrope text-sm font-semibold text-brand-teal"
+                      >
+                        {review.initials}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+                          {review.name}
+                          {review.isNew && (
+                            <span className="rounded-full bg-brand-teal/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-teal">
+                              {t('New')}
+                            </span>
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">{t(review.meta)}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Stars rating={review.rating} size={13} />
+                      <p className="mt-1 text-[11px] text-slate-400">{t(review.time)}</p>
+                    </div>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-slate-600">“{review.text}”</p>
+
+                  {review.ownerResponse && (
+                    <div className="mt-4 rounded-xl border-l-2 border-brand-teal bg-slate-50 px-4 py-3">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-brand-teal">
+                        {t('Response from the owner')}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{review.ownerResponse}</p>
+                    </div>
+                  )}
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -1232,7 +1403,7 @@ function VillaSite() {
               </div>
 
               <Reveal delay={0.08}>
-                <div className="group relative mx-auto mt-10 aspect-video max-w-5xl min-h-[220px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-xl">
+                <div className="group relative mx-auto mt-10 aspect-video w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-xl">
                   <video
                     ref={villaVideoRef}
                     className="absolute inset-0 h-full w-full object-cover"
@@ -1333,6 +1504,8 @@ function VillaSite() {
               )}
             </div>
           </section>
+
+          <ReviewsSection />
 
           {/* LOCATION & ADDRESS SECTION (bg-slate-50, white card container) */}
           <section id="location" className="scroll-mt-24 border-t border-slate-100 bg-slate-50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
