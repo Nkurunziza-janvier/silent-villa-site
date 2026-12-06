@@ -252,6 +252,75 @@ video {
   }
 }
 
+/* Branded page loader: pen writes the wordmark, progress line fills. */
+@keyframes sv-loader-write {
+  0% {
+    clip-path: inset(0 100% 0 -4%);
+  }
+  40%,
+  78% {
+    clip-path: inset(0 -4% 0 -4%);
+  }
+  100% {
+    clip-path: inset(0 100% 0 -4%);
+  }
+}
+
+@keyframes sv-loader-pen {
+  0% {
+    left: 0%;
+    opacity: 0;
+    transform: translate(-20%, -14%) rotate(-8deg);
+  }
+  6% {
+    opacity: 1;
+  }
+  40% {
+    left: 100%;
+    opacity: 1;
+    transform: translate(-80%, -14%) rotate(-8deg);
+  }
+  41%,
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes sv-loader-progress {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  61%,
+  99% {
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+.sv-loader-write {
+  display: inline-block;
+  white-space: nowrap;
+  animation: sv-loader-write 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.sv-loader-pen {
+  animation: sv-loader-pen 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.sv-loader-progress {
+  transform-origin: left;
+  animation: sv-loader-progress 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -264,5 +333,20 @@ video {
 
   html {
     scroll-behavior: auto;
+  }
+
+  .sv-loader-write {
+    animation: none;
+    clip-path: none;
+  }
+
+  .sv-loader-pen {
+    display: none;
+  }
+
+  .sv-loader-progress {
+    animation: none;
+    opacity: 0.4;
+    transform: scaleX(1);
   }
 }

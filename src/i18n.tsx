@@ -118,6 +118,9 @@ const translations: Record<string, string> = {
   'Recent guest': 'Umushyitsi wa vuba',
   'Just now': 'Ubu',
   '6 months ago': 'Hashize amezi 6',
+  'Welcome to Silent Villa…': 'Murakaza neza kuri Silent Villa…',
+  'Preparing your quiet escape…': 'Dutegura ikiruhuko cyawe gituje…',
+  'Where comfort meets silence…': 'Aho ihumure rihurira n’amahoro…',
 }
 
 type LanguageContextValue = { language: Language; setLanguage: (language: Language) => void; t: (text: string) => string }

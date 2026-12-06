@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, imageUrl, type GalleryImage, type Room } from './api'
 import BrandLogo from './BrandLogo'
+import PageLoader from './PageLoader'
 import { LanguageSwitch, useLanguage } from './i18n'
 import {
   ArrowRight,
@@ -30,14 +31,6 @@ import {
 // Route-level code splitting keeps the public homepage light.
 const BookingPage = lazy(() => import('./BookingPage'))
 const AdminDashboard = lazy(() => import('./AdminDashboard'))
-
-function RouteFallback() {
-  return (
-    <div role="status" aria-label="Loading page" className="grid min-h-screen place-items-center bg-slate-50">
-      <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-brand-teal" />
-    </div>
-  )
-}
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -1813,17 +1806,41 @@ function VillaSite() {
 export default function App() {
   const location = useLocation()
   const currentPath = location.pathname.replace(/\/+$/, '') || '/'
-  if (currentPath === '/admin')
-    return (
-      <Suspense fallback={<RouteFallback />}>
-        <AdminDashboard />
-      </Suspense>
-    )
-  if (currentPath === '/book')
-    return (
-      <Suspense fallback={<RouteFallback />}>
-        <BookingPage />
-      </Suspense>
-    )
-  return <VillaSite />
+  const [bootPhase, setBootPhase] = useState<'visible' | 'leaving' | 'done'>('visible')
+
+  useEffect(() => {
+    const leaveTimer = window.setTimeout(() => setBootPhase('leaving'), 1300)
+    const doneTimer = window.setTimeout(() => setBootPhase('done'), 1800)
+    return () => {
+      window.clearTimeout(leaveTimer)
+      window.clearTimeout(doneTimer)
+    }
+  }, [])
+
+  return (
+    <>
+      {bootPhase !== 'done' && (
+        <div
+          aria-hidden={bootPhase === 'leaving'}
+          className={`fixed inset-0 z-[200] transition-opacity duration-500 ${
+            bootPhase === 'leaving' ? 'pointer-events-none opacity-0' : 'opacity-100'
+          }`}
+        >
+          <PageLoader />
+        </div>
+      )}
+
+      {currentPath === '/admin' ? (
+        <Suspense fallback={<PageLoader compact />}>
+          <AdminDashboard />
+        </Suspense>
+      ) : currentPath === '/book' ? (
+        <Suspense fallback={<PageLoader compact />}>
+          <BookingPage />
+        </Suspense>
+      ) : (
+        <VillaSite />
+      )}
+    </>
+  )
 }
