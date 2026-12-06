@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowLeft,
+  ArrowRight,
   BedDouble,
   CalendarDays,
   Check,
@@ -362,90 +363,89 @@ export default function BookingPage() {
   const selectClass = 'sv-input sv-input-icon sv-select mt-2'
 
   return (
-    <main className="min-h-screen bg-[#f4f0e7]">
+    <main className="min-h-screen bg-slate-50">
       <div className="grid min-h-screen lg:grid-cols-[0.9fr_1.1fr]">
-        {/* Left Suite Photo Showcase */}
-        <aside className="relative hidden min-h-screen overflow-hidden bg-[#111d16] text-white lg:block">
+        {/* Left Suite Photo Showcase (#0B132B dark navy/slate overlay) */}
+        <aside className="relative hidden min-h-screen overflow-hidden bg-brand-hero text-white lg:block">
           <AnimatePresence initial={false}>
             <motion.img
               key={heroImage}
               src={heroImage}
               alt={heroRoom ? `${heroRoom.name} at Silent Villa` : 'Silent Villa room'}
               initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.05 }}
-              animate={{ opacity: 1, scale: 1 }}
+              animate={{ opacity: 0.5, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 h-full w-full object-cover"
             />
           </AnimatePresence>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1510] via-[#0e1b13]/45 to-[#0a1410]/30" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#09120e]/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-navy via-slate-900/65 to-brand-navy/75" />
 
           <div className="relative flex min-h-screen flex-col justify-between p-10 xl:p-14">
             <div className="flex items-center justify-between gap-4">
               <Link
                 to="/"
-                className="inline-flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#bda06b]"
+                className="inline-flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
               >
                 <BrandLogo variant="dark" size="md" showTagline />
               </Link>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8c28f]/35 bg-black/40 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#e5cc9b] backdrop-blur-md">
-                <BedDouble size={12} /> {t('Room photo')}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[1.5px] text-slate-200 backdrop-blur-md">
+                <BedDouble size={12} className="text-brand-teal" /> {t('Room photo')}
               </span>
             </div>
 
             <div className="my-auto max-w-lg py-10">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#d8c28f]">
+              <span className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                 {t('A quieter kind of stay')}
               </span>
               {heroRoom ? (
                 <>
-                  <h1 className="mt-4 font-serif text-5xl leading-[0.95] tracking-tight xl:text-6xl">
+                  <h1 className="mt-4 font-manrope text-5xl font-bold leading-tight tracking-tight text-white xl:text-6xl">
                     {heroRoom.name}
                   </h1>
                   <p className="mt-4 flex flex-wrap items-baseline gap-2.5">
-                    <span className="font-serif text-3xl tracking-tight text-[#f2dfb4]">
+                    <span className="font-manrope text-3xl font-semibold tracking-tight text-brand-teal">
                       RWF {Number(heroRoom.price).toLocaleString()}
                     </span>
-                    <span className="text-xs uppercase tracking-[0.18em] text-stone-300">
+                    <span className="text-xs uppercase tracking-[1.5px] text-slate-300">
                       / {form.stayType === 'short_stay' ? t('short stay') : t('night')}
                     </span>
                   </p>
                   {heroRoom.description && (
-                    <p className="mt-4 max-w-md text-sm leading-relaxed text-stone-200">
+                    <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-200">
                       {heroRoom.description}
                     </p>
                   )}
                 </>
               ) : (
-                <h1 className="mt-4 font-serif text-5xl leading-[0.95] tracking-tight xl:text-6xl">
+                <h1 className="mt-4 font-manrope text-5xl font-bold leading-tight tracking-tight xl:text-6xl">
                   {t('Your room')}
                   <br />
-                  <span className="italic text-[#d8c28f]">{t('is waiting.')}</span>
+                  <span className="text-brand-teal">{t('is waiting.')}</span>
                 </h1>
               )}
 
-              {/* Stay Options & Location Badges on Booking Page */}
-              <div className="mt-7 flex flex-wrap gap-2.5 text-xs text-[#f2dfb4]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 backdrop-blur-md">
-                  <Timer size={13} className="text-[#d8c28f]" /> {t('Short Stay (Same-day hourly)')}
+              {/* Stay Options & Location Badges */}
+              <div className="mt-7 flex flex-wrap gap-2.5 text-xs text-slate-100">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
+                  <Timer size={13} className="text-brand-teal" /> {t('Short Stay (Same-day hourly)')}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3.5 py-1.5 backdrop-blur-md">
-                  <BedDouble size={13} className="text-[#d8c28f]" /> {t('Nightly & Long Stays')}
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
+                  <BedDouble size={13} className="text-brand-teal" /> {t('Nightly & Long Stays')}
                 </span>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-5 text-xs text-stone-300">
+              <div className="mt-6 flex flex-wrap gap-5 text-xs text-slate-300">
                 <span className="inline-flex items-center gap-2">
-                  <MapPin size={14} className="text-[#bda06b]" /> Nyamirambo / Kivugiza · KN 288 St, Kigali
+                  <MapPin size={14} className="text-brand-teal" /> Nyamirambo / Kivugiza · KN 288 St, Kigali
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <Phone size={14} className="text-[#bda06b]" /> 0796 899 937
+                  <Phone size={14} className="text-brand-teal" /> 0796 899 937
                 </span>
               </div>
             </div>
 
-            <p className="text-xs tracking-[0.2em] text-stone-400">
+            <p className="text-xs tracking-[1.5px] text-slate-400">
               SILENT VILLA GUEST HOUSE · NYAMIRAMBO / KIVUGIZA, KIGALI
             </p>
           </div>
@@ -457,7 +457,7 @@ export default function BookingPage() {
             <div className="flex items-center justify-between gap-3">
               <Link
                 to="/rooms"
-                className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-600 shadow-xs transition hover:border-stone-300 hover:text-stone-900"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-brand-teal shadow-xs transition hover:border-brand-teal hover:bg-brand-teal/5"
               >
                 <ArrowLeft size={15} /> {t('Back to rooms')}
               </Link>
@@ -465,13 +465,13 @@ export default function BookingPage() {
             </div>
 
             <div className="mt-7 sm:mt-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#665940]">
+              <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                 {t('Reserve your stay')}
               </p>
-              <h2 className="mt-2 font-serif text-3xl tracking-tight text-stone-900 sm:text-5xl">
+              <h2 className="mt-2 font-manrope text-3xl font-normal tracking-tight text-slate-900 sm:text-4xl">
                 {t('Booking request')}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t(
                   'Choose Short Stay (Same-day hourly) or Nightly & Long Stays below. Same-day bookings are available for different hours.',
                 )}
@@ -479,42 +479,42 @@ export default function BookingPage() {
             </div>
 
             {loadingRooms ? (
-              <div className="mt-8 flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-500 shadow-xs">
-                <LoaderCircle size={18} className="animate-spin text-[#756047]" />{' '}
+              <div className="mt-8 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
+                <LoaderCircle size={18} className="animate-spin text-brand-teal" />{' '}
                 {t('Loading available rooms…')}
               </div>
             ) : rooms.length === 0 ? (
-              <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-600 shadow-xs">
+              <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm">
                 {t('There are no rooms available to book yet. Please contact Silent Villa directly.')}
               </div>
             ) : (
               <form
                 onSubmit={submit}
-                className="mt-6 space-y-5 rounded-3xl border border-stone-200/90 bg-[#fcfaf6] p-4 shadow-[0_18px_50px_rgba(36,52,42,0.06)] sm:p-7"
+                className="mt-6 space-y-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-xl sm:p-7"
               >
-                {/* Stay Type Selector on Booking Page: Short Stay (Same-day hourly) vs Nightly & Long Stays */}
+                {/* Stay Type Selector */}
                 <div>
                   <span className="sv-label">{t('Select stay type')}</span>
-                  <div className="mt-2 grid grid-cols-1 gap-2 rounded-2xl border border-stone-200/90 bg-[#f3efe6] p-1.5 sm:grid-cols-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 sm:grid-cols-2">
                     <button
                       type="button"
                       onClick={() => switchStayType('short_stay')}
-                      className={`flex flex-col items-start rounded-xl px-3.5 py-3 text-left transition ${
+                      className={`flex flex-col items-start rounded-lg px-3.5 py-3 text-left transition ${
                         form.stayType === 'short_stay'
-                          ? 'bg-[#24342a] text-white shadow-sm'
-                          : 'text-stone-700 hover:bg-white/70'
+                          ? 'bg-brand-teal text-white shadow-sm'
+                          : 'text-slate-700 hover:bg-white'
                       }`}
                     >
                       <span className="flex items-center gap-1.5 text-xs font-semibold">
                         <Timer
                           size={14}
-                          className={form.stayType === 'short_stay' ? 'text-[#d8c28f]' : 'text-[#756047]'}
+                          className={form.stayType === 'short_stay' ? 'text-white' : 'text-brand-teal'}
                         />
                         {t('Short Stay (Same-day hourly)')}
                       </span>
                       <span
                         className={`mt-0.5 text-[11px] ${
-                          form.stayType === 'short_stay' ? 'text-stone-300' : 'text-stone-500'
+                          form.stayType === 'short_stay' ? 'text-white/85' : 'text-slate-500'
                         }`}
                       >
                         {t('Select your check-in hour & duration')}
@@ -524,22 +524,22 @@ export default function BookingPage() {
                     <button
                       type="button"
                       onClick={() => switchStayType('long_stay')}
-                      className={`flex flex-col items-start rounded-xl px-3.5 py-3 text-left transition ${
+                      className={`flex flex-col items-start rounded-lg px-3.5 py-3 text-left transition ${
                         form.stayType === 'long_stay'
-                          ? 'bg-[#24342a] text-white shadow-sm'
-                          : 'text-stone-700 hover:bg-white/70'
+                          ? 'bg-brand-teal text-white shadow-sm'
+                          : 'text-slate-700 hover:bg-white'
                       }`}
                     >
                       <span className="flex items-center gap-1.5 text-xs font-semibold">
                         <CalendarDays
                           size={14}
-                          className={form.stayType === 'long_stay' ? 'text-[#d8c28f]' : 'text-[#756047]'}
+                          className={form.stayType === 'long_stay' ? 'text-white' : 'text-brand-teal'}
                         />
                         {t('Nightly & Long Stays')}
                       </span>
                       <span
                         className={`mt-0.5 text-[11px] ${
-                          form.stayType === 'long_stay' ? 'text-stone-300' : 'text-stone-500'
+                          form.stayType === 'long_stay' ? 'text-white/85' : 'text-slate-500'
                         }`}
                       >
                         {t('Overnight or multi-day stay')}
@@ -550,30 +550,30 @@ export default function BookingPage() {
 
                 {/* Selected Room Preview Card */}
                 {selectedRoom && (
-                  <div className="overflow-hidden rounded-2xl border border-[#e5dec9] bg-white shadow-xs sm:flex sm:items-center sm:gap-4 sm:p-3.5">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 sm:flex sm:items-center sm:gap-4 sm:p-3.5">
                     <img
                       src={imageUrl(selectedRoom.imageUrl)}
                       alt={selectedRoom.name}
-                      className="h-40 w-full object-cover sm:h-20 sm:w-24 sm:shrink-0 sm:rounded-xl"
+                      className="h-40 w-full object-cover sm:h-20 sm:w-24 sm:shrink-0 sm:rounded-lg"
                     />
                     <div className="p-3.5 sm:min-w-0 sm:flex-1 sm:p-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-block rounded-full bg-[#f4f0e7] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#756047]">
+                        <span className="inline-block rounded-md bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 shadow-2xs">
                           {t('Your selected room')}
                         </span>
-                        <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        <span className="inline-block rounded-md bg-brand-teal/10 px-2.5 py-0.5 text-[10px] font-semibold text-brand-teal-hover">
                           {form.stayType === 'short_stay'
                             ? t('Short Stay (Same-day hourly)')
                             : t('Nightly & Long Stays')}
                         </span>
                       </div>
-                      <p className="mt-1 truncate font-serif text-xl text-stone-900 sm:text-2xl">
+                      <p className="mt-1 truncate font-manrope text-lg font-medium text-slate-900 sm:text-xl">
                         {selectedRoom.name}
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold text-[#665940]">
+                      <p className="mt-0.5 text-sm font-bold text-brand-teal">
                         RWF {Number(selectedRoom.price).toLocaleString()}{' '}
-                        <span className="text-xs font-normal text-stone-500">
-                          {form.stayType === 'short_stay' ? `/ ${t('stay')}` : t('/ night')}
+                        <span className="text-xs font-normal text-slate-500">
+                          {form.stayType === 'short_stay' ? `/ ${t('short stay')}` : t('/ night')}
                         </span>
                       </p>
                     </div>
@@ -586,7 +586,7 @@ export default function BookingPage() {
                   <div className="relative">
                     <BedDouble
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                     />
                     <select
                       className={selectClass}
@@ -608,12 +608,12 @@ export default function BookingPage() {
 
                 {/* Date & Hours Section depending on Short Stay vs Nightly & Long Stays */}
                 {form.stayType === 'short_stay' ? (
-                  <div className="space-y-4 rounded-2xl border border-[#e5dec9] bg-white p-4">
+                  <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#665940]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-brand-teal">
                         {t('Short Stay · Date & Hours')}
                       </p>
-                      <span className="rounded-full bg-[#f4f0e7] px-2.5 py-1 text-[11px] font-medium text-[#665940]">
+                      <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-2xs">
                         {form.checkInTime} → {shortStayComputed.checkOutTime} ({form.durationHours}{' '}
                         {Number(form.durationHours) === 1 ? t('hour') : t('hours')})
                       </span>
@@ -625,7 +625,7 @@ export default function BookingPage() {
                         <div className="relative">
                           <CalendarDays
                             size={16}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                           />
                           <input
                             className={fieldClass}
@@ -649,7 +649,7 @@ export default function BookingPage() {
                         <div className="relative">
                           <Clock3
                             size={16}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                           />
                           <select
                             className={selectClass}
@@ -670,7 +670,7 @@ export default function BookingPage() {
                         <div className="relative">
                           <Timer
                             size={16}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                           />
                           <select
                             className={selectClass}
@@ -689,7 +689,7 @@ export default function BookingPage() {
 
                     {/* Quick Hour Pills */}
                     <div>
-                      <p className="text-[11px] font-medium text-stone-500">
+                      <p className="text-[11px] font-medium text-slate-500">
                         {t('Quick select arrival hour:')}
                       </p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -698,10 +698,10 @@ export default function BookingPage() {
                             key={slot}
                             type="button"
                             onClick={() => setForm({ ...form, checkInTime: slot })}
-                            className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                            className={`rounded-md border px-3 py-1 text-xs font-medium transition ${
                               form.checkInTime === slot
-                                ? 'border-[#24342a] bg-[#24342a] text-white'
-                                : 'border-stone-200 bg-[#faf8f3] text-stone-700 hover:border-[#bda06b]'
+                                ? 'border-brand-teal bg-brand-teal text-white'
+                                : 'border-slate-200 bg-white text-slate-700 hover:border-brand-teal'
                             }`}
                           >
                             {slot}
@@ -711,7 +711,7 @@ export default function BookingPage() {
                     </div>
 
                     {reservedSlots.length > 0 && (
-                      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
                         <p className="font-semibold">
                           {t('Already reserved time windows on this date:')}
                         </p>
@@ -719,7 +719,7 @@ export default function BookingPage() {
                           {reservedSlots.map((slot) => (
                             <span
                               key={slot.id}
-                              className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-800 shadow-2xs"
+                              className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-800 shadow-2xs"
                             >
                               <Clock3 size={11} />
                               {slot.checkInTime || '14:00'} → {slot.checkOutTime || '11:00'}
@@ -733,12 +733,12 @@ export default function BookingPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-4 rounded-2xl border border-[#e5dec9] bg-white p-4">
+                  <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#665940]">
+                      <p className="text-xs font-bold uppercase tracking-wider text-brand-teal">
                         {t('Nightly & Long Stays · Dates & Arrival Time')}
                       </p>
-                      <span className="rounded-full bg-[#f4f0e7] px-2.5 py-1 text-[11px] font-medium text-[#665940]">
+                      <span className="rounded-md bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-2xs">
                         {nightsCount} {nightsCount === 1 ? t('night') : t('nights')}
                       </span>
                     </div>
@@ -749,7 +749,7 @@ export default function BookingPage() {
                         <div className="relative">
                           <CalendarDays
                             size={16}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                           />
                           <input
                             className={fieldClass}
@@ -777,7 +777,7 @@ export default function BookingPage() {
                         <div className="relative">
                           <CalendarDays
                             size={16}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                           />
                           <input
                             className={fieldClass}
@@ -795,7 +795,7 @@ export default function BookingPage() {
                         <div className="relative">
                           <Clock3
                             size={16}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                           />
                           <select
                             className={selectClass}
@@ -821,7 +821,7 @@ export default function BookingPage() {
                     <div className="relative">
                       <User
                         size={16}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                       />
                       <input
                         className={fieldClass}
@@ -839,7 +839,7 @@ export default function BookingPage() {
                     <div className="relative">
                       <Phone
                         size={16}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                       />
                       <input
                         className={fieldClass}
@@ -858,12 +858,12 @@ export default function BookingPage() {
                   <label className="block">
                     <span className="sv-label">
                       {t('Email address')}{' '}
-                      <span className="font-normal lowercase text-stone-400">({t('optional')})</span>
+                      <span className="font-normal lowercase text-slate-400">({t('optional')})</span>
                     </span>
                     <div className="relative">
                       <Mail
                         size={16}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                       />
                       <input
                         className={fieldClass}
@@ -882,7 +882,7 @@ export default function BookingPage() {
                     <div className="relative">
                       <Users
                         size={16}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal"
                       />
                       <select
                         className={selectClass}
@@ -902,12 +902,12 @@ export default function BookingPage() {
                 <label className="block">
                   <span className="sv-label">
                     {t('Special requests')}{' '}
-                    <span className="font-normal lowercase text-stone-400">({t('optional')})</span>
+                    <span className="font-normal lowercase text-slate-400">({t('optional')})</span>
                   </span>
                   <div className="relative">
                     <MessageSquare
                       size={16}
-                      className="pointer-events-none absolute left-3.5 top-4 text-[#756047]"
+                      className="pointer-events-none absolute left-3.5 top-4 text-brand-teal"
                     />
                     <textarea
                       className={`${fieldClass} min-h-24 resize-y pt-3`}
@@ -922,7 +922,7 @@ export default function BookingPage() {
                 {error && (
                   <p
                     role="alert"
-                    className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
                   >
                     {error}
                   </p>
@@ -930,7 +930,7 @@ export default function BookingPage() {
 
                 <button
                   disabled={busy || rooms.length === 0}
-                  className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-[#24342a] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(36,52,42,0.22)] transition hover:bg-[#35463b] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {busy ? (
                     <>
@@ -938,12 +938,12 @@ export default function BookingPage() {
                     </>
                   ) : (
                     <>
-                      {t('Request to book')} <ArrowLeft className="rotate-180" size={16} />
+                      {t('Request to book')} <ArrowRight size={16} />
                     </>
                   )}
                 </button>
-                <p className="flex items-center justify-center gap-2 pt-1 text-center text-xs text-stone-500">
-                  <MapPin size={13} className="shrink-0 text-[#756047]" /> Nyamirambo / Kivugiza · KN 288 St,
+                <p className="flex items-center justify-center gap-2 pt-1 text-center text-xs text-slate-500">
+                  <MapPin size={13} className="shrink-0 text-brand-teal" /> Nyamirambo / Kivugiza · KN 288 St,
                   Kigali · Tel: 0796 899 937
                 </p>
               </form>
@@ -959,7 +959,7 @@ export default function BookingPage() {
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[120] grid place-items-center overflow-y-auto bg-[#15221a]/75 px-4 py-6 backdrop-blur-md sm:py-8"
+            className="fixed inset-0 z-[120] grid place-items-center overflow-y-auto bg-brand-navy/75 px-4 py-6 backdrop-blur-md sm:py-8"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setBookingSuccess(null)
             }}
@@ -973,14 +973,14 @@ export default function BookingPage() {
               aria-modal="true"
               aria-labelledby="booking-success-title"
               aria-describedby="booking-success-description"
-              className="relative my-auto w-full max-w-xl overflow-hidden rounded-[1.75rem] border border-white/70 bg-[#fcfaf6] px-5 pb-6 pt-7 text-center shadow-[0_35px_100px_rgba(0,0,0,0.4)] sm:rounded-[2rem] sm:px-9 sm:pb-8 sm:pt-10"
+              className="relative my-auto w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 pb-6 pt-7 text-center shadow-2xl sm:px-9 sm:pb-8 sm:pt-10"
             >
               <button
                 ref={closeSuccessRef}
                 type="button"
                 onClick={() => setBookingSuccess(null)}
                 aria-label="Close booking confirmation"
-                className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
+                className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <X size={17} />
               </button>
@@ -990,43 +990,43 @@ export default function BookingPage() {
                   initial={shouldReduceMotion ? false : { scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-                  className="relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#24342a] to-[#18251d] text-[#f2dfb4] shadow-[0_12px_30px_rgba(24,37,29,0.28)] sm:h-16 sm:w-16"
+                  className="relative grid h-14 w-14 place-items-center rounded-full bg-brand-teal text-white shadow-lg sm:h-16 sm:w-16"
                 >
                   <Check size={26} strokeWidth={2.5} />
                 </motion.div>
               </div>
 
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#665940] sm:mt-4">
+              <p className="mt-3 text-[11px] font-bold uppercase tracking-[2px] text-brand-teal sm:mt-4">
                 {t('Reservation Request Received')} · #{String(bookingSuccess.id).padStart(6, '0')}
               </p>
 
               <h2
                 id="booking-success-title"
-                className="mt-2 font-serif text-2xl leading-tight tracking-tight text-stone-900 sm:text-4xl"
+                className="mt-2 font-manrope text-2xl font-normal leading-tight tracking-tight text-slate-900 sm:text-3xl"
               >
                 {t('Thank you for booking with Silent Villa!')}
               </h2>
 
               <p
                 id="booking-success-description"
-                className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-stone-600 sm:text-sm"
+                className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm"
               >
                 {t('To confirm your booking, please complete your payment on:')}
               </p>
 
               {/* Prominent MTN MoMo Pay Action Box (Displayed after booking only) */}
-              <div className="mt-4 overflow-hidden rounded-2xl border-2 border-[#bda06b] bg-[#18251d] p-4 text-white shadow-lg sm:mt-5 sm:p-5">
-                <div className="flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#d8c28f] sm:text-[11px]">
+              <div className="mt-4 overflow-hidden rounded-xl border-2 border-brand-teal bg-brand-navy p-4 text-white shadow-lg sm:mt-5 sm:p-5">
+                <div className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[1.5px] text-brand-teal sm:text-[11px]">
                   <CreditCard size={14} />
                   <span>MoMo Pay: {MOMO_USSD_DISPLAY}</span>
                 </div>
 
-                <p className="mt-2 font-mono text-xl font-bold tracking-wider text-[#f7e7c4] sm:text-3xl">
+                <p className="mt-2 font-mono text-xl font-bold tracking-wider text-white sm:text-3xl">
                   {MOMO_USSD_DISPLAY}
                 </p>
 
                 {bookingSuccess.totalEstimate > 0 && (
-                  <p className="mt-1.5 text-xs text-stone-300">
+                  <p className="mt-1.5 text-xs text-slate-300">
                     {t('Amount to pay:')}{' '}
                     <span className="font-semibold text-white">
                       RWF {bookingSuccess.totalEstimate.toLocaleString()}
@@ -1038,14 +1038,14 @@ export default function BookingPage() {
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <a
                     href={MOMO_USSD_TEL}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#bda06b] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#18251d] transition hover:bg-[#dfcc9f]"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-teal px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-brand-teal-hover"
                   >
                     <Phone size={14} /> {t('Dial')} {MOMO_USSD_DISPLAY}
                   </a>
                   <button
                     type="button"
                     onClick={() => void copyUssdCode()}
-                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
                   >
                     {copiedUssd ? (
                       <>
@@ -1061,21 +1061,21 @@ export default function BookingPage() {
               </div>
 
               {/* Booking Details Recap */}
-              <div className="mt-4 rounded-2xl border border-stone-200 bg-white p-3.5 text-left sm:mt-5 sm:p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left sm:mt-5 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f3efe8] text-[#665940] sm:h-10 sm:w-10">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-teal/10 text-brand-teal sm:h-10 sm:w-10">
                       <CalendarDays size={17} />
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-stone-900">{bookingSuccess.roomName}</p>
-                      <p className="text-xs text-stone-500">
+                      <p className="text-sm font-semibold text-slate-900">{bookingSuccess.roomName}</p>
+                      <p className="text-xs text-slate-500">
                         {bookingSuccess.guestName} · {bookingSuccess.guests}{' '}
                         {bookingSuccess.guests === 1 ? t('guest') : t('guests')}
                       </p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#f4f0e7] px-3 py-1 text-[11px] font-semibold text-[#665940]">
+                  <span className="rounded-md bg-white px-3 py-1 text-[11px] font-semibold text-brand-teal shadow-2xs">
                     {bookingSuccess.stayType === 'short_stay'
                       ? `${t('Short Stay (Same-day hourly)')} · ${bookingSuccess.durationHours || 3}h`
                       : `${t('Nightly & Long Stays')} · ${bookingSuccess.nights} ${
@@ -1084,27 +1084,27 @@ export default function BookingPage() {
                   </span>
                 </div>
 
-                <div className="mt-3 grid gap-2 text-xs text-stone-600 sm:grid-cols-2">
+                <div className="mt-3 grid gap-2 text-xs text-slate-600 sm:grid-cols-2">
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       {t('Schedule')}
                     </span>
                     {bookingSuccess.stayType === 'short_stay' ? (
-                      <p className="mt-0.5 font-medium text-stone-800">
+                      <p className="mt-0.5 font-medium text-slate-800">
                         {bookingSuccess.checkIn} · {bookingSuccess.checkInTime} →{' '}
                         {bookingSuccess.checkOutTime}
                       </p>
                     ) : (
-                      <p className="mt-0.5 font-medium text-stone-800">
+                      <p className="mt-0.5 font-medium text-slate-800">
                         {bookingSuccess.checkIn} ({bookingSuccess.checkInTime}) → {bookingSuccess.checkOut}
                       </p>
                     )}
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       {t('Location')}
                     </span>
-                    <p className="mt-0.5 font-medium text-stone-800">
+                    <p className="mt-0.5 font-medium text-slate-800">
                       Nyamirambo / Kivugiza, KN 288 St, Kigali
                     </p>
                   </div>
@@ -1122,21 +1122,21 @@ export default function BookingPage() {
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#236c50] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1d5b43]"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-teal px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-teal-hover"
                 >
                   <MessageCircle size={15} /> {t('Confirm on WhatsApp')}
                 </a>
                 <button
                   type="button"
                   onClick={() => setBookingSuccess(null)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#24342a] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#35463b]"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
                 >
                   {t('Done')}
                 </button>
               </div>
 
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
-                <ShieldCheck size={13} className="text-[#756047]" />
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+                <ShieldCheck size={13} className="text-brand-teal" />
                 Silent Villa · Nyamirambo / Kivugiza, KN 288 St, Kigali · 0796 899 937
               </p>
             </motion.section>

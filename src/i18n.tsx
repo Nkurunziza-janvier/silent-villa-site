@@ -87,6 +87,27 @@ const translations: Record<string, string> = {
   night: 'ijoro',
   nights: 'amajoro',
   'Stay type': 'Ubwoko bw’ikiruhuko',
+  'Private Suite': 'Icyumba cyihariye',
+  'High-speed Wi-Fi': 'Wi-Fi yihuta',
+  'Breakfast & Coffee': 'Ifunguro rya mu gitondo & Ikawa',
+  Available: 'Kirahari',
+  'To confirm your booking, please complete your payment on:': 'Kugira ngo wemeze ubusabe bwawe, ishyura kuri:',
+  'Select your check-in hour & duration': 'Hitamo isaha yo kuhagera n’amasaha uzamara',
+  'Short Stay · Date & Hours': 'Igihe gito · Itariki n’Amasaha',
+  'Nightly & Long Stays · Dates & Arrival Time': 'Kurara ijoro · Amatariki n’Isaha yo kuhagera',
+  'Choose Short Stay (Same-day hourly) or Nightly & Long Stays below. Same-day bookings are available for different hours.': 'Hitamo Igihe gito (ku masaha ku munsi umwe) cyangwa Kurara ijoro hasi. Ushobora gufata icyumba ku munsi umwe ku masaha atandukanye.',
+  'Room photo': 'Ifoto y’icyumba',
+  'short stay': 'igihe gito',
+  stay: 'igihe',
+  'Direct Reservation': 'Kubika icyumba ako kanya',
+  'Flexible Stays': 'Iminsi n’amasaha byoroshye',
+  'Reserve online or contact our reception team directly': 'Saba kuri interineti cyangwa uvugane n’abakozi bacu ako kanya',
+  'Guest House · Kigali': 'Inzu y’abashyitsi · Kigali',
+  Home: 'Ahabanza',
+  'Quick Links': 'Aho ugera vuba',
+  Contact: 'Twandikire',
+  'Staff Login': 'Kwinjira kw’abakozi',
+  'Check Room Availability': 'Reba niba icyumba gihari',
 }
 
 type LanguageContextValue = { language: Language; setLanguage: (language: Language) => void; t: (text: string) => string }
@@ -112,9 +133,47 @@ export function useLanguage() {
 export function LanguageSwitch({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
   const { language, setLanguage } = useLanguage()
   return (
-    <div role="group" aria-label="Choose language" className={`inline-flex items-center rounded-full border p-1 text-xs ${light ? 'border-stone-300 bg-white' : 'border-white/20 bg-white/5'} ${compact ? '' : 'shrink-0'}`}>
-      <button type="button" lang="en" aria-label="English" title="English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')} className={`rounded-full px-3 py-2 transition ${language === 'en' ? (light ? 'bg-[#24342a] font-semibold text-white' : 'bg-[#f4f0e7] font-semibold text-[#24342a]') : (light ? 'text-stone-600 hover:text-stone-900' : 'text-stone-200 hover:text-white')}`}>EN</button>
-      <button type="button" lang="rw" aria-label="Kinyarwanda" title="Kinyarwanda" aria-pressed={language === 'rw'} onClick={() => setLanguage('rw')} className={`rounded-full px-3 py-2 transition ${language === 'rw' ? (light ? 'bg-[#24342a] font-semibold text-white' : 'bg-[#f4f0e7] font-semibold text-[#24342a]') : (light ? 'text-stone-600 hover:text-stone-900' : 'text-stone-200 hover:text-white')}`}>RW</button>
+    <div
+      role="group"
+      aria-label="Choose language"
+      className={`inline-flex items-center rounded-lg border p-0.5 text-xs ${
+        light ? 'border-slate-200 bg-slate-100' : 'border-white/20 bg-white/10'
+      } ${compact ? '' : 'shrink-0'}`}
+    >
+      <button
+        type="button"
+        lang="en"
+        aria-label="English"
+        title="English"
+        aria-pressed={language === 'en'}
+        onClick={() => setLanguage('en')}
+        className={`rounded-md px-2.5 py-1.5 transition ${
+          language === 'en'
+            ? 'bg-brand-teal font-semibold text-white shadow-xs'
+            : light
+              ? 'text-slate-600 hover:text-slate-900'
+              : 'text-slate-200 hover:text-white'
+        }`}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        lang="rw"
+        aria-label="Kinyarwanda"
+        title="Kinyarwanda"
+        aria-pressed={language === 'rw'}
+        onClick={() => setLanguage('rw')}
+        className={`rounded-md px-2.5 py-1.5 transition ${
+          language === 'rw'
+            ? 'bg-brand-teal font-semibold text-white shadow-xs'
+            : light
+              ? 'text-slate-600 hover:text-slate-900'
+              : 'text-slate-200 hover:text-white'
+        }`}
+      >
+        RW
+      </button>
     </div>
   )
 }

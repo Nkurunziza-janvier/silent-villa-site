@@ -78,17 +78,17 @@ function Login({ onLogin }: { onLogin: (token: string, email: string) => void })
   }
 
   return (
-    <main className="grid min-h-[100svh] place-items-center bg-[#f4f0e7] px-4 py-6 sm:px-6 sm:py-12">
-      <div className="w-full max-w-md rounded-3xl border border-stone-200/90 bg-[#fcfaf6] p-6 shadow-[0_28px_90px_rgba(49,40,28,0.1)] sm:rounded-[2rem] sm:p-10">
+    <main className="grid min-h-[100svh] place-items-center bg-slate-50 px-4 py-6 sm:px-6 sm:py-12">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_28px_90px_rgba(11,19,43,0.12)] sm:rounded-[2rem] sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <BrandLogo variant="light" size="md" />
           <LanguageSwitch light />
         </div>
-        <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#665940] sm:mt-8 sm:text-xs">
+        <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-teal sm:mt-8 sm:text-xs">
           {t('Silent Villa · Management')}
         </p>
-        <h1 className="mt-2 font-serif text-3xl text-stone-900 sm:text-4xl">{t('Welcome back.')}</h1>
-        <p className="mt-2.5 text-sm leading-relaxed text-stone-500">
+        <h1 className="mt-2 font-manrope text-3xl text-slate-900 sm:text-4xl">{t('Welcome back.')}</h1>
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-500">
           {t('Sign in to manage your rooms, reservations, and guest notifications.')}
         </p>
 
@@ -96,7 +96,7 @@ function Login({ onLogin }: { onLogin: (token: string, email: string) => void })
           <label className="block">
             <span className="sv-label">{t('Admin email')}</span>
             <div className="relative">
-              <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]" />
+              <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal" />
               <input
                 className="sv-input sv-input-icon mt-2"
                 type="email"
@@ -112,7 +112,7 @@ function Login({ onLogin }: { onLogin: (token: string, email: string) => void })
           <label className="block">
             <span className="sv-label">{t('Password')}</span>
             <div className="relative">
-              <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#756047]" />
+              <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-teal" />
               <input
                 className="sv-input sv-input-icon mt-2"
                 type="password"
@@ -133,14 +133,14 @@ function Login({ onLogin }: { onLogin: (token: string, email: string) => void })
 
           <button
             disabled={busy}
-            className="min-h-12 w-full rounded-full bg-[#24342a] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(36,52,42,0.2)] transition hover:bg-[#35463b] disabled:opacity-60"
+            className="min-h-12 w-full rounded-full bg-brand-teal px-5 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(11,19,43,0.18)] transition hover:bg-brand-teal-hover disabled:opacity-60"
           >
             {busy ? t('Signing in…') : t('Sign in to dashboard')}
           </button>
         </form>
 
-        <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-stone-400">
-          <ShieldCheck size={14} className="shrink-0 text-[#756047]" /> {t('Secure administrator access')}
+        <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
+          <ShieldCheck size={14} className="shrink-0 text-brand-teal" /> {t('Secure administrator access')}
         </p>
       </div>
     </main>
@@ -307,7 +307,7 @@ export default function AdminDashboard() {
   const statusStyle: Record<Booking['status'], string> = {
     pending: 'bg-amber-50 text-amber-700 ring-amber-200',
     confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    cancelled: 'bg-stone-100 text-stone-500 ring-stone-200',
+    cancelled: 'bg-slate-100 text-slate-500 ring-slate-200',
   }
 
   const formatBookingSchedule = (booking: Booking) => {
@@ -334,31 +334,31 @@ export default function AdminDashboard() {
       {/* Mobile & Tablet Card Grid */}
       <div className="grid gap-3.5 md:grid-cols-2 xl:hidden">
         {items.length === 0 ? (
-          <div className="col-span-full rounded-3xl border border-stone-200 bg-white px-5 py-12 text-center">
-            <CalendarDays className="mx-auto text-stone-300" size={26} />
-            <p className="mt-3 text-sm text-stone-500">{t('No bookings to show yet.')}</p>
+          <div className="col-span-full rounded-3xl border border-slate-200 bg-white px-5 py-12 text-center">
+            <CalendarDays className="mx-auto text-slate-300" size={26} />
+            <p className="mt-3 text-sm text-slate-500">{t('No bookings to show yet.')}</p>
           </div>
         ) : (
           items.map((booking) => (
             <article
               key={booking.id}
-              className="flex min-w-0 flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-5"
+              className="flex min-w-0 flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5"
             >
               <div>
                 <div className="flex min-w-0 items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-stone-900">{booking.name}</p>
+                    <p className="truncate font-semibold text-slate-900">{booking.name}</p>
                     {booking.email ? (
                       <a
                         href={`mailto:${booking.email}`}
-                        className="mt-1 block break-all text-xs text-stone-500 hover:text-[#665940]"
+                        className="mt-1 block break-all text-xs text-slate-500 hover:text-brand-teal"
                       >
                         {booking.email}
                       </a>
                     ) : (
-                      <span className="mt-1 block text-xs italic text-stone-400">{t('Not provided')}</span>
+                      <span className="mt-1 block text-xs italic text-slate-400">{t('Not provided')}</span>
                     )}
-                    <a href={`tel:${booking.phone}`} className="mt-1 block text-xs font-medium text-stone-500">
+                    <a href={`tel:${booking.phone}`} className="mt-1 block text-xs font-medium text-slate-500">
                       {booking.phone}
                     </a>
                   </div>
@@ -371,33 +371,33 @@ export default function AdminDashboard() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-stone-100 pt-3 text-sm">
+                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                       {t('Room & dates')}
                     </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-1.5 font-medium text-stone-800">
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 font-medium text-slate-800">
                       <span className="truncate">{booking.roomName}</span>
-                      <span className="rounded-full bg-[#f4f0e7] px-2 py-0.5 text-[10px] font-semibold text-[#665940]">
+                      <span className="rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-brand-teal">
                         {formatStayBadge(booking)}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs text-stone-500">
+                    <p className="mt-0.5 text-xs text-slate-500">
                       {formatBookingSchedule(booking)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('Guests')}</p>
-                    <p className="mt-1 font-medium text-stone-700">{booking.guests}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Guests')}</p>
+                    <p className="mt-1 font-medium text-slate-700">{booking.guests}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                 <button
                   type="button"
                   onClick={() => setSelectedBooking(booking)}
-                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100"
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
                 >
                   <Eye size={14} />
                   {t('Details')}
@@ -407,14 +407,14 @@ export default function AdminDashboard() {
                     <button
                       type="button"
                       onClick={() => void changeStatus(booking, 'confirmed')}
-                      className="min-h-10 flex-1 rounded-full bg-[#24342a] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#35463b]"
+                      className="min-h-10 flex-1 rounded-full bg-brand-teal px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-teal-hover"
                     >
                       {t('Confirm')}
                     </button>
                     <button
                       type="button"
                       onClick={() => void changeStatus(booking, 'cancelled')}
-                      className="min-h-10 flex-1 rounded-full border border-stone-200 px-3 py-2 text-xs font-medium text-stone-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                      className="min-h-10 flex-1 rounded-full border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                     >
                       {t('Decline')}
                     </button>
@@ -424,7 +424,7 @@ export default function AdminDashboard() {
                     aria-label={t('Update booking status')}
                     value={booking.status}
                     onChange={(event) => void changeStatus(booking, event.target.value as Booking['status'])}
-                    className="sv-input sv-select min-h-10 flex-1 rounded-full py-1.5 pl-3.5 text-xs font-medium capitalize text-stone-700"
+                    className="sv-input sv-select min-h-10 flex-1 rounded-full py-1.5 pl-3.5 text-xs font-medium capitalize text-slate-700"
                   >
                     <option value="confirmed">{t('confirmed')}</option>
                     <option value="pending">{t('pending')}</option>
@@ -436,7 +436,7 @@ export default function AdminDashboard() {
                   onClick={() => setBookingToDelete(booking)}
                   aria-label={t('Delete booking')}
                   title={t('Delete booking')}
-                  className="inline-flex min-h-10 w-10 shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+                  className="inline-flex min-h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -447,10 +447,10 @@ export default function AdminDashboard() {
       </div>
 
       {/* Desktop XL Table */}
-      <div className="hidden overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-2xs xl:block">
+      <div className="hidden overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-2xs xl:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
-            <thead className="border-b border-stone-100 bg-[#faf9f6] text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">
+            <thead className="border-b border-slate-100 bg-slate-50 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
               <tr>
                 <th className="px-5 py-4">{t('Guest')}</th>
                 <th className="px-5 py-4">{t('Room & dates')}</th>
@@ -459,37 +459,37 @@ export default function AdminDashboard() {
                 <th className="px-5 py-4">{t('Manage')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-slate-100">
               {items.map((booking) => (
-                <tr key={booking.id} className="transition hover:bg-[#fcfbf9]">
+                <tr key={booking.id} className="transition hover:bg-slate-50/60">
                   <td className="max-w-[230px] px-5 py-4">
-                    <p className="truncate font-semibold text-stone-900">{booking.name}</p>
+                    <p className="truncate font-semibold text-slate-900">{booking.name}</p>
                     {booking.email ? (
                       <a
                         href={`mailto:${booking.email}`}
-                        className="mt-1 block break-all text-xs text-stone-500 hover:text-[#665940]"
+                        className="mt-1 block break-all text-xs text-slate-500 hover:text-brand-teal"
                       >
                         {booking.email}
                       </a>
                     ) : (
-                      <span className="mt-1 block text-xs italic text-stone-400">{t('Not provided')}</span>
+                      <span className="mt-1 block text-xs italic text-slate-400">{t('Not provided')}</span>
                     )}
-                    <a href={`tel:${booking.phone}`} className="mt-0.5 block text-xs text-stone-400">
+                    <a href={`tel:${booking.phone}`} className="mt-0.5 block text-xs text-slate-400">
                       {booking.phone}
                     </a>
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-2">
-                      <p className="font-medium text-stone-800">{booking.roomName}</p>
-                      <span className="rounded-full bg-[#f4f0e7] px-2 py-0.5 text-[10px] font-semibold text-[#665940]">
+                      <p className="font-medium text-slate-800">{booking.roomName}</p>
+                      <span className="rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-brand-teal">
                         {formatStayBadge(booking)}
                       </span>
                     </div>
-                    <p className="mt-1 whitespace-nowrap text-xs text-stone-500">
+                    <p className="mt-1 whitespace-nowrap text-xs text-slate-500">
                       {formatBookingSchedule(booking)}
                     </p>
                   </td>
-                  <td className="px-5 py-4 text-sm font-medium text-stone-600">{booking.guests}</td>
+                  <td className="px-5 py-4 text-sm font-medium text-slate-600">{booking.guests}</td>
                   <td className="px-5 py-4">
                     <span
                       className={`inline-flex rounded-full px-3 py-1 text-[11px] font-medium capitalize ring-1 ring-inset ${
@@ -505,7 +505,7 @@ export default function AdminDashboard() {
                         type="button"
                         onClick={() => setSelectedBooking(booking)}
                         aria-label={t('View details')}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
                       >
                         <Eye size={14} /> {t('Details')}
                       </button>
@@ -514,14 +514,14 @@ export default function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => void changeStatus(booking, 'confirmed')}
-                            className="min-h-9 rounded-full bg-[#24342a] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#35463b]"
+                            className="min-h-9 rounded-full bg-brand-teal px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-teal-hover"
                           >
                             {t('Confirm')}
                           </button>
                           <button
                             type="button"
                             onClick={() => void changeStatus(booking, 'cancelled')}
-                            className="min-h-9 rounded-full border border-stone-200 px-3.5 py-1.5 text-xs font-medium text-stone-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                            className="min-h-9 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                           >
                             {t('Decline')}
                           </button>
@@ -531,7 +531,7 @@ export default function AdminDashboard() {
                           aria-label={t('Update booking status')}
                           value={booking.status}
                           onChange={(event) => void changeStatus(booking, event.target.value as Booking['status'])}
-                          className="sv-input sv-select sv-select-compact min-h-9 rounded-full py-1.5 pl-3 pr-8 text-xs font-medium capitalize text-stone-700"
+                          className="sv-input sv-select sv-select-compact min-h-9 rounded-full py-1.5 pl-3 pr-8 text-xs font-medium capitalize text-slate-700"
                         >
                           <option value="confirmed">{t('confirmed')}</option>
                           <option value="pending">{t('pending')}</option>
@@ -543,7 +543,7 @@ export default function AdminDashboard() {
                         onClick={() => setBookingToDelete(booking)}
                         aria-label={t('Delete booking')}
                         title={t('Delete booking')}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -555,8 +555,8 @@ export default function AdminDashboard() {
           </table>
           {items.length === 0 && (
             <div className="px-6 py-14 text-center">
-              <CalendarDays className="mx-auto text-stone-300" size={25} />
-              <p className="mt-3 text-sm text-stone-500">{t('No bookings to show yet.')}</p>
+              <CalendarDays className="mx-auto text-slate-300" size={25} />
+              <p className="mt-3 text-sm text-slate-500">{t('No bookings to show yet.')}</p>
             </div>
           )}
         </div>
@@ -565,7 +565,7 @@ export default function AdminDashboard() {
   )
 
   return (
-    <div className="min-h-screen bg-[#f4f1ea] pb-20 text-stone-900 lg:pb-0">
+    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 lg:pb-0">
       {sidebarOpen && (
         <button
           className="fixed inset-0 z-40 bg-black/45 backdrop-blur-xs lg:hidden"
@@ -576,7 +576,7 @@ export default function AdminDashboard() {
 
       {/* Sidebar Navigation */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(276px,calc(100vw-2rem))] flex-col overflow-y-auto bg-[#18251d] px-4 py-5 text-white shadow-2xl transition-transform duration-300 sm:px-5 sm:py-6 lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(276px,calc(100vw-2rem))] flex-col overflow-y-auto bg-brand-navy px-4 py-5 text-white shadow-2xl transition-transform duration-300 sm:px-5 sm:py-6 lg:translate-x-0 lg:shadow-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -585,7 +585,7 @@ export default function AdminDashboard() {
             <BrandLogo variant="dark" size="sm" />
           </a>
           <button
-            className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-stone-300 hover:bg-white/10 lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-slate-300 hover:bg-white/10 lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label={t('Close sidebar')}
           >
@@ -593,7 +593,7 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        <p className="mb-3 mt-10 px-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-stone-400">
+        <p className="mb-3 mt-10 px-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
           {t('Workspace')}
         </p>
 
@@ -608,8 +608,8 @@ export default function AdminDashboard() {
               }}
               className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm font-medium transition ${
                 tab === id
-                  ? 'bg-[#bda06b] text-[#18251d] shadow-md'
-                  : 'text-stone-300 hover:bg-white/8 hover:text-white'
+                  ? 'bg-brand-teal text-white shadow-md'
+                  : 'text-slate-300 hover:bg-white/8 hover:text-white'
               }`}
             >
               <Icon size={18} />
@@ -617,7 +617,7 @@ export default function AdminDashboard() {
               {Boolean(badge) && (
                 <span
                   className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-bold ${
-                    tab === id ? 'bg-[#18251d] text-[#d8c28f]' : 'bg-white/15 text-stone-100'
+                    tab === id ? 'bg-brand-navy text-white' : 'bg-white/15 text-slate-100'
                   }`}
                 >
                   {badge}
@@ -628,17 +628,17 @@ export default function AdminDashboard() {
         </nav>
 
         <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#d8c28f]">
+          <div className="flex items-center gap-2 text-xs font-medium text-brand-teal">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> {t('All systems operational')}
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-stone-400">
+          <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
             {t('Bookings sync automatically with your database.')}
           </p>
         </div>
 
         <button
           onClick={logout}
-          className="mt-4 flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium text-stone-300 transition hover:bg-white/8 hover:text-white"
+          className="mt-4 flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/8 hover:text-white"
         >
           <LogOut size={17} /> {t('Sign out')}
         </button>
@@ -646,21 +646,21 @@ export default function AdminDashboard() {
 
       <div className="min-w-0 lg:pl-[276px]">
         {/* Sticky Top Header */}
-        <header className="sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-stone-200/80 bg-[#f4f1ea]/90 px-3 py-2 backdrop-blur-xl sm:min-h-[76px] sm:flex-nowrap sm:px-6 sm:py-0 lg:px-10">
+        <header className="sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-slate-200/80 bg-white/95 px-3 py-2 backdrop-blur-xl sm:min-h-[76px] sm:flex-nowrap sm:px-6 sm:py-0 lg:px-10">
           <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <button
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-700 shadow-2xs hover:bg-stone-50 lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs hover:bg-slate-50 lg:hidden"
               onClick={() => setSidebarOpen(true)}
               aria-label={t('Open menu')}
             >
               <Menu size={19} />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400 sm:tracking-[0.2em]">
+              <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 sm:tracking-[0.2em]">
                 <span className="hidden sm:inline">Silent Villa / </span>
-                <span className="text-[#665940]">{t(tab)}</span>
+                <span className="text-brand-teal">{t(tab)}</span>
               </p>
-              <p className="mt-0.5 max-w-[44vw] truncate text-xs font-semibold text-stone-800 sm:max-w-none sm:text-sm">
+              <p className="mt-0.5 max-w-[44vw] truncate text-xs font-semibold text-slate-800 sm:max-w-none sm:text-sm">
                 {t('Good day')}
                 {email ? `, ${email.split('@')[0]}` : ''}
               </p>
@@ -678,11 +678,11 @@ export default function AdminDashboard() {
               className={`inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border p-0 text-xs font-medium transition sm:h-auto sm:w-auto sm:px-3.5 sm:py-2 ${
                 soundOn
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-stone-200 bg-white text-stone-500 hover:border-stone-300'
+                  : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'
               }`}
               title={t('Sound is only available while the dashboard is open')}
             >
-              <span className={`hidden h-1.5 w-1.5 rounded-full sm:inline-block ${soundOn ? 'bg-emerald-500' : 'bg-stone-300'}`} />
+              <span className={`hidden h-1.5 w-1.5 rounded-full sm:inline-block ${soundOn ? 'bg-emerald-500' : 'bg-slate-300'}`} />
               {soundOn ? (
                 <>
                   <Volume2 size={15} />
@@ -701,16 +701,16 @@ export default function AdminDashboard() {
                 setTab('notifications')
                 void markNotificationsRead()
               }}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-stone-200 bg-white text-stone-600 shadow-2xs transition hover:text-stone-900"
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:text-slate-900"
               aria-label={t('Unread notifications')}
             >
               <Bell size={17} />
               {unread > 0 && (
-                <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#b67a3d]" />
+                <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-teal" />
               )}
             </button>
 
-            <span className="hidden h-10 w-10 place-items-center rounded-full bg-[#24342a] font-serif text-sm font-semibold text-[#f2dfb4] sm:grid">
+            <span className="hidden h-10 w-10 place-items-center rounded-full bg-brand-teal font-manrope text-sm font-semibold text-white sm:grid">
               {email ? email[0].toUpperCase() : 'A'}
             </span>
           </div>
@@ -720,7 +720,7 @@ export default function AdminDashboard() {
           {notice && (
             <div
               role="status"
-              className="mb-5 flex min-w-0 items-start justify-between gap-3 rounded-2xl border border-[#e6dcc8] bg-[#fbf8f1] px-4 py-3.5 text-sm font-medium text-[#725738] shadow-2xs"
+              className="mb-5 flex min-w-0 items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-700 shadow-2xs"
             >
               <span className="min-w-0 break-words">{notice}</span>
               <button
@@ -737,15 +737,15 @@ export default function AdminDashboard() {
             <>
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#665940]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-teal">
                     {t('Your property at a glance')}
                   </p>
-                  <h1 className="mt-2 font-serif text-4xl tracking-tight sm:text-5xl">{t('Overview')}</h1>
-                  <p className="mt-2 text-sm text-stone-500">{t('Here’s what’s happening at Silent Villa today.')}</p>
+                  <h1 className="mt-2 font-manrope text-4xl tracking-tight sm:text-5xl">{t('Overview')}</h1>
+                  <p className="mt-2 text-sm text-slate-500">{t('Here’s what’s happening at Silent Villa today.')}</p>
                 </div>
                 <button
                   onClick={() => setTab('bookings')}
-                  className="inline-flex min-h-11 self-start items-center gap-2 rounded-full bg-[#24342a] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#35463b] sm:self-auto"
+                  className="inline-flex min-h-11 self-start items-center gap-2 rounded-full bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-teal-hover sm:self-auto"
                 >
                   {t('View bookings')} <CalendarDays size={15} />
                 </button>
@@ -760,20 +760,20 @@ export default function AdminDashboard() {
                 ].map(({ label, value, icon: Icon, note }, index) => (
                   <div
                     key={label}
-                    className="rounded-3xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6"
+                    className="rounded-3xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-6"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-xs font-medium text-stone-500 sm:text-sm">{t(label)}</p>
+                      <p className="truncate text-xs font-medium text-slate-500 sm:text-sm">{t(label)}</p>
                       <span
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-10 sm:w-10 ${
-                          index === 1 && value ? 'bg-amber-50 text-amber-700' : 'bg-[#f3efe8] text-[#665940]'
+                          index === 1 && value ? 'bg-amber-50 text-amber-700' : 'bg-brand-teal/10 text-brand-teal'
                         }`}
                       >
                         <Icon size={17} />
                       </span>
                     </div>
-                    <p className="mt-4 font-serif text-3xl text-stone-900 sm:mt-5 sm:text-4xl">{value}</p>
-                    <p className="mt-1 truncate text-[11px] text-stone-400 sm:text-xs">{t(note)}</p>
+                    <p className="mt-4 font-manrope text-3xl text-slate-900 sm:mt-5 sm:text-4xl">{value}</p>
+                    <p className="mt-1 truncate text-[11px] text-slate-400 sm:text-xs">{t(note)}</p>
                   </div>
                 ))}
               </div>
@@ -782,18 +782,18 @@ export default function AdminDashboard() {
                 <section>
                   <div className="mb-4 flex items-center justify-between">
                     <div>
-                      <h2 className="font-serif text-2xl">{t('Recent bookings')}</h2>
-                      <p className="mt-1 text-xs text-stone-500">{t('Latest activity from your guests')}</p>
+                      <h2 className="font-manrope text-2xl">{t('Recent bookings')}</h2>
+                      <p className="mt-1 text-xs text-slate-500">{t('Latest activity from your guests')}</p>
                     </div>
                     <button
                       onClick={() => setTab('bookings')}
-                      className="text-xs font-semibold text-[#665940] hover:text-stone-900"
+                      className="text-xs font-semibold text-brand-teal hover:text-slate-900"
                     >
                       {t('See all →')}
                     </button>
                   </div>
                   {loading ? (
-                    <div className="rounded-3xl border border-stone-200 bg-white p-10 text-center text-sm text-stone-400">
+                    <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">
                       {t('Loading bookings…')}
                     </div>
                   ) : (
@@ -801,31 +801,31 @@ export default function AdminDashboard() {
                   )}
                 </section>
 
-                <aside className="rounded-3xl bg-[#18251d] p-6 text-white shadow-lg sm:p-7">
+                <aside className="rounded-3xl bg-brand-navy p-6 text-white shadow-lg sm:p-7">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-[#d8c28f]">
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-brand-teal">
                       <Bell size={18} />
                     </span>
                     {unread > 0 && (
-                      <span className="rounded-full bg-[#bda06b] px-3 py-1 text-[10px] font-bold text-[#18251d]">
+                      <span className="rounded-full bg-brand-teal px-3 py-1 text-[10px] font-bold text-white">
                         {unread} {t('new')}
                       </span>
                     )}
                   </div>
-                  <h2 className="mt-6 font-serif text-3xl">{t('Stay in the loop.')}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-stone-300">
+                  <h2 className="mt-6 font-manrope text-3xl">{t('Stay in the loop.')}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
                     {t(
                       'Get a sound alert as soon as a new booking request arrives. Keep this dashboard open and enable sound.',
                     )}
                   </p>
                   <button
                     onClick={() => setSoundOn(true)}
-                    className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#bda06b] px-5 py-2.5 text-xs font-semibold text-[#18251d] transition hover:bg-[#dfcc9f]"
+                    className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full bg-brand-teal px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-teal-hover"
                   >
                     <Volume2 size={15} /> {soundOn ? t('Sound alerts enabled') : t('Enable sound alerts')}
                   </button>
                   <div className="mt-6 border-t border-white/10 pt-5">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
                       {t('Notification status')}
                     </p>
                     <p className="mt-2 text-sm">
@@ -841,22 +841,22 @@ export default function AdminDashboard() {
             <>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#665940]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-teal">
                     {t('Guest management')}
                   </p>
-                  <h1 className="mt-2 font-serif text-4xl sm:text-5xl">{t('Bookings')}</h1>
-                  <p className="mt-2 text-sm text-stone-500">
+                  <h1 className="mt-2 font-manrope text-4xl sm:text-5xl">{t('Bookings')}</h1>
+                  <p className="mt-2 text-sm text-slate-500">
                     {t('Review guest details and manage reservation requests.')}
                   </p>
                 </div>
-                <span className="rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-600 shadow-2xs">
+                <span className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 shadow-2xs">
                   {bookings.length} {t('total')}
                 </span>
               </div>
 
               <div className="my-5 flex flex-col gap-3 sm:my-6 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative w-full sm:max-w-md sm:flex-1">
-                  <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#756047]" />
+                  <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-brand-teal" />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -868,20 +868,20 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => setSearch('')}
                       aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                     >
                       <X size={14} />
                     </button>
                   )}
                 </div>
 
-                <div className="flex w-full overflow-x-auto rounded-2xl border border-stone-200 bg-white p-1 shadow-2xs sm:w-auto sm:rounded-full">
+                <div className="flex w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 shadow-2xs sm:w-auto sm:rounded-full">
                   {['all', 'pending', 'confirmed', 'cancelled'].map((value) => (
                     <button
                       key={value}
                       onClick={() => setFilter(value)}
                       className={`flex-1 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium capitalize transition sm:flex-none sm:rounded-full ${
-                        filter === value ? 'bg-[#24342a] text-white shadow-xs' : 'text-stone-500 hover:bg-stone-100'
+                        filter === value ? 'bg-brand-teal text-white shadow-xs' : 'text-slate-500 hover:bg-slate-100'
                       }`}
                     >
                       {t(value)}
@@ -914,18 +914,18 @@ export default function AdminDashboard() {
             <>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#665940]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-teal">
                     {t('Activity center')}
                   </p>
-                  <h1 className="mt-2 font-serif text-4xl sm:text-5xl">{t('Notifications')}</h1>
-                  <p className="mt-2 text-sm text-stone-500">
+                  <h1 className="mt-2 font-manrope text-4xl sm:text-5xl">{t('Notifications')}</h1>
+                  <p className="mt-2 text-sm text-slate-500">
                     {t('New booking requests appear here automatically.')}
                   </p>
                 </div>
                 {unread > 0 && (
                   <button
                     onClick={() => void markNotificationsRead()}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-stone-700 shadow-2xs transition hover:bg-stone-50"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
                   >
                     <CheckCheck size={15} /> {t('Mark all read')}
                   </button>
@@ -934,10 +934,10 @@ export default function AdminDashboard() {
 
               <div className="mt-7 space-y-3">
                 {bookings.length === 0 ? (
-                  <div className="rounded-3xl border border-stone-200 bg-white p-14 text-center">
-                    <Bell className="mx-auto text-stone-300" size={28} />
-                    <p className="mt-4 font-serif text-2xl">{t('Nothing new just yet.')}</p>
-                    <p className="mt-2 text-sm text-stone-500">
+                  <div className="rounded-3xl border border-slate-200 bg-white p-14 text-center">
+                    <Bell className="mx-auto text-slate-300" size={28} />
+                    <p className="mt-4 font-manrope text-2xl">{t('Nothing new just yet.')}</p>
+                    <p className="mt-2 text-sm text-slate-500">
                       {t('We’ll let you know when a guest makes a booking.')}
                     </p>
                   </div>
@@ -946,29 +946,29 @@ export default function AdminDashboard() {
                     <button
                       key={booking.id}
                       onClick={() => setTab('bookings')}
-                      className={`flex w-full items-start gap-4 rounded-3xl border p-4 text-left shadow-2xs transition hover:border-stone-300 sm:p-5 ${
-                        booking.notificationRead ? 'border-stone-200 bg-white' : 'border-[#e8d9bb] bg-[#fcfaf5]'
+                      className={`flex w-full items-start gap-4 rounded-3xl border p-4 text-left shadow-2xs transition hover:border-slate-300 sm:p-5 ${
+                        booking.notificationRead ? 'border-slate-200 bg-white' : 'border-brand-teal/40 bg-teal-50/40'
                       }`}
                     >
                       <span
                         className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${
-                          booking.notificationRead ? 'bg-stone-100 text-stone-500' : 'bg-[#efe4d1] text-[#665940]'
+                          booking.notificationRead ? 'bg-slate-100 text-slate-500' : 'bg-brand-teal/15 text-brand-teal'
                         }`}
                       >
                         <CalendarDays size={17} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-stone-900">
+                          <span className="font-semibold text-slate-900">
                             {t('New booking request from')} {booking.name}
                           </span>
                           {!booking.notificationRead && (
-                            <span className="rounded-full bg-[#bda06b]/30 px-2.5 py-0.5 text-[10px] font-semibold text-[#665940]">
+                            <span className="rounded-full bg-brand-teal/15 px-2.5 py-0.5 text-[10px] font-semibold text-brand-teal">
                               {t('New')}
                             </span>
                           )}
                         </span>
-                        <span className="mt-1 block text-sm text-stone-500">
+                        <span className="mt-1 block text-sm text-slate-500">
                           {booking.roomName} ({formatStayBadge(booking)}) · {formatBookingSchedule(booking)} · {booking.guests}{' '}
                           {t(booking.guests === 1 ? 'guest' : 'guests')}
                         </span>
@@ -987,18 +987,18 @@ export default function AdminDashboard() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="booking-detail-title"
-            className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[#17241c]/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-brand-navy/70 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setSelectedBooking(null)
             }}
           >
-            <section className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-stone-200 bg-[#fcfaf6] shadow-2xl">
-              <div className="flex items-start justify-between gap-4 border-b border-stone-200 px-5 py-4 sm:px-8 sm:py-5">
+            <section className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+              <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-8 sm:py-5">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#665940]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-brand-teal">
                     {t('Booking details')} · #{selectedBooking.id}
                   </p>
-                  <h2 id="booking-detail-title" className="mt-1.5 font-serif text-3xl text-stone-900">
+                  <h2 id="booking-detail-title" className="mt-1.5 font-manrope text-3xl text-slate-900">
                     {selectedBooking.name}
                   </h2>
                 </div>
@@ -1006,7 +1006,7 @@ export default function AdminDashboard() {
                   type="button"
                   onClick={() => setSelectedBooking(null)}
                   aria-label={t('Close')}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 hover:bg-stone-100"
+                  className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
                 >
                   <X size={17} />
                 </button>
@@ -1030,22 +1030,22 @@ export default function AdminDashboard() {
                     [t('Room rate'), `RWF ${Number(selectedBooking.roomPrice).toLocaleString()} / ${t('per night')}`],
                   ].map(([label, value]) => (
                     <div key={label}>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">{label}</p>
-                      <p className="mt-1 break-words text-sm font-medium text-stone-800">{value}</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</p>
+                      <p className="mt-1 break-words text-sm font-medium text-slate-800">{value}</p>
                     </div>
                   ))}
                   <div className="sm:col-span-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                       {t('Special requests')}
                     </p>
-                    <p className="mt-1.5 whitespace-pre-wrap rounded-2xl border border-stone-200/80 bg-white p-3.5 text-sm leading-relaxed text-stone-700">
+                    <p className="mt-1.5 whitespace-pre-wrap rounded-2xl border border-slate-200/80 bg-white p-3.5 text-sm leading-relaxed text-slate-700">
                       {selectedBooking.specialRequests || t('No special requests provided.')}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-stone-200 bg-white px-5 py-4 sm:px-8">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200 bg-white px-5 py-4 sm:px-8">
                 <button
                   type="button"
                   onClick={() => {
@@ -1065,7 +1065,7 @@ export default function AdminDashboard() {
                         void changeStatus(selectedBooking, 'confirmed')
                         setSelectedBooking((current) => (current ? { ...current, status: 'confirmed' } : null))
                       }}
-                      className="rounded-full bg-[#24342a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#35463b]"
+                      className="rounded-full bg-brand-teal px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-teal-hover"
                     >
                       {t('Confirm')}
                     </button>
@@ -1077,7 +1077,7 @@ export default function AdminDashboard() {
                         void changeStatus(selectedBooking, 'cancelled')
                         setSelectedBooking((current) => (current ? { ...current, status: 'cancelled' } : null))
                       }}
-                      className="rounded-full border border-stone-200 px-4 py-2 text-xs font-medium text-stone-600 transition hover:border-red-200 hover:text-red-600"
+                      className="rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition hover:border-red-200 hover:text-red-600"
                     >
                       {t('Decline')}
                     </button>
@@ -1085,7 +1085,7 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => setSelectedBooking(null)}
-                    className="rounded-full border border-stone-200 px-4 py-2 text-xs font-medium text-stone-600 hover:bg-stone-50"
+                    className="rounded-full border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
                   >
                     {t('Close')}
                   </button>
@@ -1101,12 +1101,12 @@ export default function AdminDashboard() {
             aria-modal="true"
             aria-labelledby="delete-booking-title"
             aria-describedby="delete-booking-description"
-            className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto bg-[#17241c]/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[110] grid place-items-center overflow-y-auto bg-brand-navy/70 p-4 backdrop-blur-sm"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget && !deletingBooking) setBookingToDelete(null)
             }}
           >
-            <section className="my-auto w-full max-w-md overflow-hidden rounded-3xl border border-stone-200 bg-[#fcfaf6] shadow-2xl">
+            <section className="my-auto w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
               <div className="flex items-start gap-4 p-6 sm:p-7">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-red-50 text-red-600 ring-1 ring-inset ring-red-100">
                   <AlertTriangle size={20} />
@@ -1115,35 +1115,35 @@ export default function AdminDashboard() {
                   <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-red-500">
                     {t('Permanent action')}
                   </p>
-                  <h2 id="delete-booking-title" className="mt-1.5 font-serif text-2xl leading-snug text-stone-900">
+                  <h2 id="delete-booking-title" className="mt-1.5 font-manrope text-2xl leading-snug text-slate-900">
                     {t('Delete this booking permanently?')}
                   </h2>
-                  <p id="delete-booking-description" className="mt-2 text-sm leading-relaxed text-stone-600">
+                  <p id="delete-booking-description" className="mt-2 text-sm leading-relaxed text-slate-600">
                     {t('This permanently removes the booking request and the guest’s details. This action cannot be undone.')}
                   </p>
                 </div>
               </div>
 
-              <div className="mx-6 rounded-2xl border border-stone-200 bg-white p-4 sm:mx-7">
-                <p className="truncate font-semibold text-stone-900">{bookingToDelete.name}</p>
+              <div className="mx-6 rounded-2xl border border-slate-200 bg-white p-4 sm:mx-7">
+                <p className="truncate font-semibold text-slate-900">{bookingToDelete.name}</p>
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
                   <div className="min-w-0">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('Room')}</dt>
-                    <dd className="mt-0.5 truncate font-medium text-stone-700">{bookingToDelete.roomName}</dd>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Room')}</dt>
+                    <dd className="mt-0.5 truncate font-medium text-slate-700">{bookingToDelete.roomName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('Status')}</dt>
-                    <dd className="mt-0.5 font-medium capitalize text-stone-700">{t(bookingToDelete.status)}</dd>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Status')}</dt>
+                    <dd className="mt-0.5 font-medium capitalize text-slate-700">{t(bookingToDelete.status)}</dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('Dates')}</dt>
-                    <dd className="mt-0.5 font-medium text-stone-700">
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Dates')}</dt>
+                    <dd className="mt-0.5 font-medium text-slate-700">
                       {bookingToDelete.checkIn} → {bookingToDelete.checkOut}
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{t('Booking ID')}</dt>
-                    <dd className="mt-0.5 font-mono text-stone-600">#{bookingToDelete.id}</dd>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{t('Booking ID')}</dt>
+                    <dd className="mt-0.5 font-mono text-slate-600">#{bookingToDelete.id}</dd>
                   </div>
                 </dl>
                 {bookingToDelete.status === 'confirmed' && (
@@ -1159,7 +1159,7 @@ export default function AdminDashboard() {
                   autoFocus
                   disabled={deletingBooking}
                   onClick={() => setBookingToDelete(null)}
-                  className="min-h-11 rounded-full border border-stone-200 bg-white px-5 text-sm font-medium text-stone-600 transition hover:bg-stone-50 disabled:opacity-60"
+                  className="min-h-11 rounded-full border border-slate-200 bg-white px-5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
                 >
                   {t('Go back')}
                 </button>
@@ -1177,7 +1177,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <footer className="border-t border-stone-200/80 px-5 py-5 text-center text-[11px] text-stone-400 sm:px-8 lg:px-10">
+        <footer className="border-t border-slate-200/80 px-5 py-5 text-center text-[11px] text-slate-400 sm:px-8 lg:px-10">
           {t('Silent Villa admin · Booking updates refresh automatically every 12 seconds')}
         </footer>
       </div>
@@ -1185,7 +1185,7 @@ export default function AdminDashboard() {
       {/* Mobile Bottom Tab Bar for Effortless One-Handed Dashboard Navigation */}
       <nav
         aria-label="Mobile workspace navigation"
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-stone-200/90 bg-white/95 px-2 py-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200/90 bg-white/95 px-2 py-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl lg:hidden"
       >
         {nav.map(({ id, label, icon: Icon, badge }) => {
           const active = tab === id
@@ -1198,17 +1198,17 @@ export default function AdminDashboard() {
                 if (id === 'notifications') void markNotificationsRead()
               }}
               className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-medium transition ${
-                active ? 'text-[#24342a]' : 'text-stone-400 hover:text-stone-700'
+                active ? 'font-semibold text-brand-teal' : 'text-slate-400 hover:text-slate-700'
               }`}
             >
               <span
                 className={`relative grid h-7 w-11 place-items-center rounded-full transition ${
-                  active ? 'bg-[#24342a] text-[#f2dfb4]' : ''
+                  active ? 'bg-brand-teal text-white' : ''
                 }`}
               >
                 <Icon size={16} />
                 {Boolean(badge) && (
-                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#b67a3d] px-1 text-[9px] font-bold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-teal px-1 text-[9px] font-bold text-white">
                     {badge}
                   </span>
                 )}

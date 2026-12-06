@@ -175,12 +175,12 @@ export default function AdminRoomPanel({
     <section>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#665940]">{t('Property inventory')}</p>
-          <h1 className="mt-2 font-serif text-4xl sm:text-5xl">{t('Your rooms')}</h1>
-          <p className="mt-2 text-sm text-stone-500">{t('Manage what guests can discover and book.')}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-brand-teal">{t('Property inventory')}</p>
+          <h1 className="mt-2 font-manrope text-4xl sm:text-5xl">{t('Your rooms')}</h1>
+          <p className="mt-2 text-sm text-slate-500">{t('Manage what guests can discover and book.')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full border border-stone-200 bg-white px-4 py-2.5 text-xs font-medium text-stone-600 shadow-2xs">
+          <span className="rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-600 shadow-2xs">
             {rooms.length} {t(rooms.length === 1 ? 'room' : 'rooms')} ·{' '}
             {rooms.filter((r) => r.isActive).length} {t('Visible')}
           </span>
@@ -188,7 +188,7 @@ export default function AdminRoomPanel({
             type="button"
             onClick={openAdd}
             disabled={busy || deletingId !== null}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#24342a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#35463b] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={16} /> {t('Add a room')}
           </button>
@@ -198,7 +198,7 @@ export default function AdminRoomPanel({
       {/* Add / Edit Room Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-[#121e17]/75 p-0 backdrop-blur-md sm:items-center sm:p-4"
+          className="fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto bg-brand-navy/75 p-0 backdrop-blur-md sm:items-center sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !busy) {
               setEditing(null)
@@ -211,23 +211,23 @@ export default function AdminRoomPanel({
             role="dialog"
             aria-modal="true"
             aria-labelledby="room-form-title"
-            className="my-0 flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-[2rem] border border-stone-200/80 bg-[#fcfaf6] shadow-[0_32px_90px_rgba(0,0,0,0.38)] sm:my-auto sm:max-w-2xl sm:rounded-[2rem]"
+            className="my-0 flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-[2rem] border border-slate-200/80 bg-white shadow-[0_32px_90px_rgba(0,0,0,0.38)] sm:my-auto sm:max-w-2xl sm:rounded-[2rem]"
             onMouseDown={(event) => event.stopPropagation()}
           >
             {/* Dark Luxury Modal Banner Header */}
-            <div className="relative flex items-start justify-between gap-4 bg-[#18251d] px-6 py-5 text-white sm:px-8 sm:py-6">
+            <div className="relative flex items-start justify-between gap-4 bg-brand-navy px-6 py-5 text-white sm:px-8 sm:py-6">
               <div className="flex items-start gap-3.5">
-                <span className="mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#d8c28f]/30 bg-[#bda06b]/15 text-[#d8c28f]">
+                <span className="mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-brand-teal/35 bg-brand-teal/15 text-brand-teal">
                   <BedDouble size={20} />
                 </span>
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d8c28f]">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-teal">
                     <Sparkles size={11} /> {t(editing ? 'Room settings' : 'New listing')}
                   </span>
-                  <h2 id="room-form-title" className="mt-1 font-serif text-2xl leading-tight text-white sm:text-3xl">
+                  <h2 id="room-form-title" className="mt-1 font-manrope text-2xl leading-tight text-white sm:text-3xl">
                     {t(editing ? 'Edit room details' : 'Add room details')}
                   </h2>
-                  <p className="mt-1 text-xs text-stone-300">{t('A great photo helps guests picture their stay.')}</p>
+                  <p className="mt-1 text-xs text-slate-300">{t('A great photo helps guests picture their stay.')}</p>
                 </div>
               </div>
               <button
@@ -240,7 +240,7 @@ export default function AdminRoomPanel({
                   setForm(emptyForm)
                   setFormOpen(false)
                 }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-stone-200 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
               >
                 <X size={17} />
               </button>
@@ -260,7 +260,7 @@ export default function AdminRoomPanel({
               <div className="block">
                 <label htmlFor="room-name-input" className="sv-label">
                   <span>{t('Room name')}</span>
-                  <span className="text-[11px] font-normal text-stone-400">{form.name.length}/120</span>
+                  <span className="text-[11px] font-normal text-slate-400">{form.name.length}/120</span>
                 </label>
                 <input
                   id="room-name-input"
@@ -278,10 +278,10 @@ export default function AdminRoomPanel({
               <div className="block">
                 <label htmlFor="room-price-input" className="sv-label">
                   <span>{t('Price per night (RWF)')}</span>
-                  <span className="text-[11px] font-normal text-[#756047]">{t('per night')}</span>
+                  <span className="text-[11px] font-normal text-brand-teal">{t('per night')}</span>
                 </label>
                 <div className="sv-input-group mt-2">
-                  <span className="flex h-12 shrink-0 select-none items-center border-r border-[#e8e1d3] bg-[#f6f3ec] px-3.5 text-xs font-bold tracking-wider text-[#665940]">
+                  <span className="flex h-12 shrink-0 select-none items-center border-r border-slate-200 bg-slate-50 px-3.5 text-xs font-bold tracking-wider text-brand-teal">
                     RWF
                   </span>
                   <input
@@ -294,7 +294,7 @@ export default function AdminRoomPanel({
                     value={form.price}
                     onChange={(event) => setForm({ ...form, price: event.target.value })}
                     placeholder="15000"
-                    className="h-12 w-full border-0 bg-transparent px-3.5 text-sm font-medium text-stone-900 outline-none placeholder:font-normal placeholder:text-[#9b9387] disabled:cursor-not-allowed"
+                    className="h-12 w-full border-0 bg-transparent px-3.5 text-sm font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -303,7 +303,7 @@ export default function AdminRoomPanel({
               <div className="block sm:col-span-2">
                 <label htmlFor="room-desc-input" className="sv-label">
                   <span>{t('Description')}</span>
-                  <span className="rounded-full bg-stone-200/70 px-2.5 py-0.5 text-[10px] font-medium text-stone-600">
+                  <span className="rounded-full bg-slate-200/70 px-2.5 py-0.5 text-[10px] font-medium text-slate-600">
                     {t('optional')}
                   </span>
                 </label>
@@ -322,7 +322,7 @@ export default function AdminRoomPanel({
               <div className="sm:col-span-2">
                 <div className="sv-label">
                   <span>{t('Room image')}</span>
-                  <span className="text-[11px] font-normal text-stone-500">
+                  <span className="text-[11px] font-normal text-slate-500">
                     {t(editing ? 'Optional · JPG, PNG, WebP up to 5 MB' : 'JPG, PNG, WebP · up to 5 MB')}
                   </span>
                 </div>
@@ -332,7 +332,7 @@ export default function AdminRoomPanel({
                     imagePreview || editing ? 'sm:grid-cols-[1fr_190px]' : 'grid-cols-1'
                   }`}
                 >
-                  <label className="group relative flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#d5c8b0] bg-white p-5 text-center transition hover:border-[#9c8256] hover:bg-[#faf7f0]">
+                  <label className="group relative flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white p-5 text-center transition hover:border-brand-teal hover:bg-slate-50">
                     <input
                       type="file"
                       disabled={busy}
@@ -341,24 +341,24 @@ export default function AdminRoomPanel({
                       onChange={(event) => setForm({ ...form, image: event.target.files?.[0] || null })}
                       className="sr-only"
                     />
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#f3eee3] text-[#756047] transition group-hover:scale-105 group-hover:bg-[#24342a] group-hover:text-[#d8c28f]">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-teal/10 text-brand-teal transition group-hover:scale-105 group-hover:bg-brand-teal group-hover:text-brand-teal">
                       <UploadCloud size={22} />
                     </span>
-                    <span className="mt-3 max-w-xs truncate text-sm font-semibold text-stone-800">
+                    <span className="mt-3 max-w-xs truncate text-sm font-semibold text-slate-800">
                       {form.image ? form.image.name : t('Please choose a room image.')}
                     </span>
-                    <span className="mt-1 text-xs text-stone-500">
+                    <span className="mt-1 text-xs text-slate-500">
                       {form.image
                         ? `${(form.image.size / (1024 * 1024)).toFixed(2)} MB · Click to replace`
                         : t('JPG, PNG, WebP · up to 5 MB')}
                     </span>
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#24342a] px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition group-hover:bg-[#35463b]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-teal px-4 py-1.5 text-xs font-medium text-white shadow-2xs transition group-hover:bg-brand-teal-hover">
                       <ImagePlus size={13} /> {form.image ? t('New photo') : t('Room image')}
                     </span>
                   </label>
 
                   {(imagePreview || editing) && (
-                    <div className="relative h-40 overflow-hidden rounded-2xl border border-stone-200 bg-stone-100 sm:h-full">
+                    <div className="relative h-40 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 sm:h-full">
                       <img
                         src={imagePreview || imageUrl(editing!.imageUrl)}
                         alt={t(imagePreview ? 'Selected room photo preview' : 'Current room photo')}
@@ -372,25 +372,25 @@ export default function AdminRoomPanel({
                 </div>
 
                 {editing && (
-                  <span className="mt-2 block text-xs text-stone-400">
+                  <span className="mt-2 block text-xs text-slate-400">
                     {t('Leave empty to keep the current photo.')}
                   </span>
                 )}
               </div>
 
               {/* Room Visibility Switch (Available in both Add & Edit) */}
-              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-2xs sm:col-span-2">
+              <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:col-span-2">
                 <div className="flex items-center gap-3">
                   <span
                     className={`grid h-10 w-10 place-items-center rounded-xl ${
-                      form.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-stone-100 text-stone-500'
+                      form.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
                     }`}
                   >
                     {form.isActive ? <Eye size={18} /> : <EyeOff size={18} />}
                   </span>
                   <div>
-                    <p className="text-sm font-semibold text-stone-800">{t('Show this room to guests')}</p>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-sm font-semibold text-slate-800">{t('Show this room to guests')}</p>
+                    <p className="text-xs text-slate-500">
                       {form.isActive
                         ? `${t('Visible')} — Guests can view and book this room`
                         : `${t('Hidden')} — Room is hidden from the public website`}
@@ -405,14 +405,14 @@ export default function AdminRoomPanel({
                     onChange={(event) => setForm({ ...form, isActive: event.target.checked })}
                     className="peer sr-only"
                   />
-                  <span className="flex h-7 w-12 items-center rounded-full bg-stone-300 p-1 transition peer-checked:bg-[#24342a]">
+                  <span className="flex h-7 w-12 items-center rounded-full bg-slate-300 p-1 transition peer-checked:bg-brand-teal">
                     <span className="h-5 w-5 rounded-full bg-white shadow-xs transition peer-checked:translate-x-5" />
                   </span>
                 </span>
               </label>
 
               {/* Modal Actions Footer */}
-              <div className="flex flex-col-reverse gap-2.5 border-t border-stone-200/90 pt-5 sm:col-span-2 sm:flex-row sm:justify-end sm:gap-3">
+              <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200/90 pt-5 sm:col-span-2 sm:flex-row sm:justify-end sm:gap-3">
                 <button
                   type="button"
                   disabled={busy}
@@ -421,14 +421,14 @@ export default function AdminRoomPanel({
                     setForm(emptyForm)
                     setFormOpen(false)
                   }}
-                  className="min-h-11 rounded-full border border-stone-300 bg-white px-6 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-50"
+                  className="min-h-11 rounded-full border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
                 >
                   {t('Cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#24342a] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(36,52,42,0.22)] transition hover:bg-[#35463b] disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-teal px-7 py-2.5 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(11,19,43,0.18)] transition hover:bg-brand-teal-hover disabled:cursor-wait disabled:opacity-60"
                 >
                   <Check size={16} /> {busy ? t('Saving…') : t(editing ? 'Update room' : 'Save room')}
                 </button>
@@ -441,7 +441,7 @@ export default function AdminRoomPanel({
       {/* Custom Delete Warning & Hide Option Modal */}
       {confirmDeleteRoom && (
         <div
-          className="fixed inset-0 z-[90] grid place-items-center overflow-y-auto bg-[#121e17]/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[90] grid place-items-center overflow-y-auto bg-brand-navy/75 p-4 backdrop-blur-md"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && deletingId === null) {
               setConfirmDeleteRoom(null)
@@ -453,7 +453,7 @@ export default function AdminRoomPanel({
             aria-modal="true"
             aria-labelledby="delete-room-title"
             aria-describedby="delete-room-desc"
-            className="w-full max-w-md overflow-hidden rounded-[2rem] border border-stone-200 bg-[#fcfaf6] shadow-[0_32px_90px_rgba(0,0,0,0.4)]"
+            className="w-full max-w-md overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_32px_90px_rgba(0,0,0,0.4)]"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="p-6 sm:p-8">
@@ -466,30 +466,30 @@ export default function AdminRoomPanel({
                   disabled={deletingId !== null}
                   onClick={() => setConfirmDeleteRoom(null)}
                   aria-label={t('Close')}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 hover:bg-stone-100"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
                 >
                   <X size={16} />
                 </button>
               </div>
 
-              <h2 id="delete-room-title" className="mt-5 font-serif text-3xl text-stone-900">
+              <h2 id="delete-room-title" className="mt-5 font-manrope text-3xl text-slate-900">
                 {t('Delete this room permanently?')}
               </h2>
-              <p id="delete-room-desc" className="mt-2 text-sm leading-relaxed text-stone-600">
-                You are about to permanently delete <strong className="font-semibold text-stone-900">{confirmDeleteRoom.name}</strong> (RWF{' '}
+              <p id="delete-room-desc" className="mt-2 text-sm leading-relaxed text-slate-600">
+                You are about to permanently delete <strong className="font-semibold text-slate-900">{confirmDeleteRoom.name}</strong> (RWF{' '}
                 {Number(confirmDeleteRoom.price).toLocaleString()} / {t('per night')}) and any associated booking records. This action cannot be undone.
               </p>
 
               {/* Room preview mini card */}
-              <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-stone-200 bg-white p-3">
+              <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-3">
                 <img
                   src={imageUrl(confirmDeleteRoom.imageUrl)}
                   alt={confirmDeleteRoom.name}
                   className="h-14 w-18 shrink-0 rounded-xl object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-serif text-xl text-stone-900">{confirmDeleteRoom.name}</p>
-                  <p className="text-xs font-medium text-[#665940]">
+                  <p className="truncate font-manrope text-xl text-slate-900">{confirmDeleteRoom.name}</p>
+                  <p className="text-xs font-medium text-brand-teal">
                     RWF {Number(confirmDeleteRoom.price).toLocaleString()} / {t('per night')}
                   </p>
                 </div>
@@ -521,7 +521,7 @@ export default function AdminRoomPanel({
                   type="button"
                   disabled={deletingId !== null}
                   onClick={() => setConfirmDeleteRoom(null)}
-                  className="min-h-11 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-50"
+                  className="min-h-11 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
                 >
                   {t('Cancel')}
                 </button>
@@ -549,9 +549,9 @@ export default function AdminRoomPanel({
 
       {/* Rooms Inventory Grid */}
       {rooms.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
-          <p className="font-serif text-2xl">{t('Your room collection starts here.')}</p>
-          <p className="mt-2 text-sm text-stone-500">{t('Add your first room to let guests start booking.')}</p>
+        <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+          <p className="font-manrope text-2xl">{t('Your room collection starts here.')}</p>
+          <p className="mt-2 text-sm text-slate-500">{t('Add your first room to let guests start booking.')}</p>
         </div>
       ) : (
         <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -561,11 +561,11 @@ export default function AdminRoomPanel({
               <article
                 key={room.id}
                 className={`flex flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-xs transition hover:shadow-md ${
-                  room.isActive ? 'border-stone-200/90' : 'border-stone-200/70 opacity-80'
+                  room.isActive ? 'border-slate-200/90' : 'border-slate-200/70 opacity-80'
                 }`}
               >
                 <div>
-                  <div className="relative h-52 bg-stone-100">
+                  <div className="relative h-52 bg-slate-100">
                     <img
                       src={imageUrl(room.imageUrl)}
                       alt={room.name}
@@ -582,7 +582,7 @@ export default function AdminRoomPanel({
                       className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-xs transition ${
                         room.isActive
                           ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100'
-                          : 'bg-stone-800/90 text-stone-100 ring-1 ring-white/20 hover:bg-stone-900'
+                          : 'bg-slate-800/90 text-slate-100 ring-1 ring-white/20 hover:bg-slate-900'
                       }`}
                     >
                       {room.isActive ? <Eye size={13} /> : <EyeOff size={13} />}
@@ -592,23 +592,23 @@ export default function AdminRoomPanel({
 
                   <div className="p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-3">
-                      <h2 className="font-serif text-2xl text-stone-900">{room.name}</h2>
-                      <p className="shrink-0 text-sm font-semibold text-[#665940]">
+                      <h2 className="font-manrope text-2xl text-slate-900">{room.name}</h2>
+                      <p className="shrink-0 text-sm font-semibold text-brand-teal">
                         RWF {Number(room.price).toLocaleString()}
-                        <span className="block text-right text-[10px] font-normal text-stone-400">{t('per night')}</span>
+                        <span className="block text-right text-[10px] font-normal text-slate-400">{t('per night')}</span>
                       </p>
                     </div>
-                    <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-relaxed text-stone-500">
+                    <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-relaxed text-slate-500">
                       {room.description || t('A comfortable room for a peaceful stay.')}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 border-t border-stone-100 px-5 pb-5 pt-4 sm:px-6">
+                <div className="flex flex-wrap gap-2 border-t border-slate-100 px-5 pb-5 pt-4 sm:px-6">
                   <button
                     type="button"
                     onClick={() => openEdit(room)}
-                    className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-stone-200 bg-stone-50/70 px-3.5 py-2 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-100"
+                    className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
                   >
                     <Pencil size={13} /> {t('Edit')}
                   </button>

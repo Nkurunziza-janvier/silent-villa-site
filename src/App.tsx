@@ -1,9 +1,7 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, type ReactNode, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, imageUrl, type GalleryImage, type Room } from './api'
-import AdminDashboard from './AdminDashboard'
-import BookingPage from './BookingPage'
 import BrandLogo from './BrandLogo'
 import { LanguageSwitch, useLanguage } from './i18n'
 import {
@@ -11,21 +9,34 @@ import {
   BedDouble,
   CalendarDays,
   ChevronDown,
-  Compass,
+  Clock3,
   Coffee,
+  Compass,
   Eye,
   HeartHandshake,
+  Lock,
   MapPin,
   Menu,
   MessageCircle,
   Phone,
   Play,
   ShieldCheck,
-  Sparkles,
   Users,
   Wifi,
   X,
 } from 'lucide-react'
+
+// Route-level code splitting keeps the public homepage light.
+const BookingPage = lazy(() => import('./BookingPage'))
+const AdminDashboard = lazy(() => import('./AdminDashboard'))
+
+function RouteFallback() {
+  return (
+    <div role="status" aria-label="Loading page" className="grid min-h-screen place-items-center bg-slate-50">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-brand-teal" />
+    </div>
+  )
+}
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -41,32 +52,77 @@ const heroShowcaseSlides = [
   {
     src: '/media/room-1.jpg',
     title: 'Executive King Suites',
-    subtitle: 'Spacious rooms crafted for quiet rest & privacy',
-    tag: 'Silent Villa · Kigali',
   },
   {
     src: '/media/si.jpeg',
     title: 'Serene Interior Comfort',
-    subtitle: 'Plush bedding, warm lighting, and calm surroundings',
-    tag: 'Nyamirambo / Kivugiza',
   },
   {
     src: '/media/room-2.jpg',
     title: 'Handcrafted Hospitality',
-    subtitle: 'Thoughtful details for restful visits in Kigali',
-    tag: 'Private Guest Rooms',
   },
   {
     src: '/media/WhatsApp%20Image%202026-11-10%20at%2019.54.25.jpeg',
     title: 'Peaceful Guesthouse Retreat',
-    subtitle: 'A welcoming home away from home on KN 288 St',
-    tag: 'Warm Rwandan Welcome',
   },
 ]
+
+function RoomCard({ room }: { room: Room }) {
+  const { t } = useLanguage()
+
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative h-64 overflow-hidden bg-slate-100">
+        <img
+          src={imageUrl(room.imageUrl)}
+          alt={room.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+        />
+        <span className="absolute right-3.5 top-3.5 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-slate-900 shadow-sm backdrop-blur-md">
+          RWF {Number(room.price).toLocaleString()}{' '}
+          <span className="font-normal text-slate-500">/ {t('night')}</span>
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-6">
+        <div>
+          <h3 className="font-manrope text-xl font-normal text-slate-900">{room.name}</h3>
+          <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm leading-relaxed text-slate-600">
+            {room.description || t('A comfortable, welcoming room for a peaceful stay.')}
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+              <Wifi size={12} className="text-brand-teal" /> {t('High-speed Wi-Fi')}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+              <Coffee size={12} className="text-brand-teal" /> {t('Breakfast & Coffee')}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+              <ShieldCheck size={12} className="text-brand-teal" /> {t('Private Suite')}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <span className="text-xs font-medium text-slate-500">{t('Available')}</span>
+          <Link
+            to={`/book?room=${room.id}`}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-brand-teal px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+          >
+            {t('Book this room')} <ArrowRight size={13} />
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}
 
 function RoomsPage() {
   const { t } = useLanguage()
   const [rooms, setRooms] = useState<Room[]>([])
+  const [roomsLoading, setRoomsLoading] = useState(true)
   const [roomsError, setRoomsError] = useState('')
 
   useEffect(() => {
@@ -84,6 +140,9 @@ function RoomsPage() {
         .catch((error: Error) => {
           if (active) setRoomsError(error.message)
         })
+        .finally(() => {
+          if (active) setRoomsLoading(false)
+        })
     }
     loadRooms()
     const interval = window.setInterval(loadRooms, 10000)
@@ -97,146 +156,105 @@ function RoomsPage() {
 
   return (
     <main>
-      {/* Responsive Boutique Rooms Banner for Phone, Laptop & PC */}
-      <section className="relative overflow-hidden bg-[#15221a] px-4 py-10 text-white sm:px-6 sm:py-14 lg:px-8 lg:py-18">
+      {/* Centered Dark Subpage Banner matching Luma & Lua */}
+      <section className="relative overflow-hidden bg-brand-hero px-4 py-16 text-center text-white sm:px-6 sm:py-24 lg:px-8">
         <img
           src="/media/room-1.jpg"
           alt="Silent Villa guest rooms in Kigali"
-          className="absolute inset-0 h-full w-full object-cover opacity-30"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#111c15]/95 via-[#15221a]/88 to-[#15221a]/70" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#15221a] via-transparent to-[#111c15]/50" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/65 to-slate-950/60" />
 
-        <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="relative z-10 mx-auto max-w-3xl">
           <Reveal>
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#d8c28f]/35 bg-black/30 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.24em] text-[#d8c28f] backdrop-blur-md">
-              <Sparkles size={13} /> {t('Silent Villa · Rooms')}
-            </div>
-            <div className="mt-5 grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-              <div>
-                <h1 className="max-w-3xl font-serif text-4xl leading-[0.96] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-                  {t('Make yourself')}{' '}
-                  <span className="italic text-[#d8c28f]">{t('at home.')}</span>
-                </h1>
-                <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-stone-200 sm:text-base">
-                  {t('Browse our rooms and send a booking request directly to the Silent Villa team.')}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 lg:justify-end">
-                <Link
-                  to="/book"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#bda06b] px-6 py-3 text-sm font-semibold text-[#18251d] shadow-lg transition hover:bg-[#dfcc9f]"
-                >
-                  <CalendarDays size={15} /> {t('Book your stay')} <ArrowRight size={15} />
-                </Link>
-                <a
-                  href="tel:+250796899937"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/15"
-                >
-                  <Phone size={15} /> 0796 899 937
-                </a>
-              </div>
-            </div>
+            <h1 className="font-manrope text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              {t('Make yourself')} {t('at home.')}
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              {t('Browse our rooms and send a booking request directly to the Silent Villa team.')}
+            </p>
+            <p className="mt-4 text-xs font-medium text-slate-300">
+              <Link to="/" className="transition hover:text-white">
+                {t('Home')}
+              </Link>{' '}
+              <span className="mx-1.5 text-slate-500">/</span>{' '}
+              <span className="text-brand-teal">{t('Rooms')}</span>
+            </p>
           </Reveal>
         </div>
       </section>
 
-      <section className="bg-[#f4f0e7] px-4 py-12 text-stone-900 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <section className="bg-slate-50 px-4 py-14 text-slate-800 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#756047]">
+              <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                 {t('Find your fit')}
               </p>
-              <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-5xl">
+              <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
                 {t('Rooms made for rest.')}
               </h2>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
+                {t('Choose a room and send us your dates. Our team will confirm your reservation.')}
+              </p>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-stone-600">
-              {t('Choose a room and send us your dates. Our team will confirm your reservation.')}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/book"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+              >
+                <CalendarDays size={15} /> {t('Book your stay')}
+              </Link>
+              <a
+                href="tel:+250796899937"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-teal bg-white px-5 py-2.5 text-sm font-semibold text-brand-teal transition hover:bg-brand-teal/10"
+              >
+                <Phone size={15} /> 0796 899 937
+              </a>
+            </div>
           </div>
 
           {roomsError && (
             <p
               role="alert"
-              className="mt-7 rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-600"
+              className="mt-8 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-sm"
             >
               {t('Rooms could not be loaded. Please try again in a moment.')}
             </p>
           )}
-          {!roomsError && rooms.length === 0 && (
-            <p className="mt-7 rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-600">
+          {!roomsError && roomsLoading && (
+            <p role="status" className="mt-8 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
+              {t('Loading available rooms…')}
+            </p>
+          )}
+          {!roomsError && !roomsLoading && rooms.length === 0 && (
+            <p className="mt-8 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm">
               {t('Room listings are being prepared. Please contact us by phone to arrange your stay.')}
             </p>
           )}
-          {!roomsError && rooms.length > 0 && (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {rooms.map((room, index) => (
-                <article
-                  key={room.id}
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-[0_12px_32px_rgba(36,52,42,0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#bda06b]/60 hover:shadow-[0_24px_56px_rgba(36,52,42,0.12)]"
-                >
-                  <div className="relative h-56 overflow-hidden bg-stone-200 sm:h-60">
-                    <img
-                      src={imageUrl(room.imageUrl)}
-                      alt={room.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
-                    <span className="absolute inset-0 bg-gradient-to-t from-[#18251d]/60 via-transparent to-transparent" />
-                    <span className="absolute left-4 top-4 rounded-full bg-[#18251d]/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e5cc9b] backdrop-blur-md">
-                      Suite 0{index + 1}
-                    </span>
-                    <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/55 px-3 py-1 text-xs font-semibold text-[#f2dfb4] backdrop-blur-md">
-                      RWF {Number(room.price).toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                    <div>
-                      <h3 className="font-serif text-2xl text-stone-900 sm:text-3xl">{room.name}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                        {room.description || t('A comfortable, welcoming room for a peaceful stay.')}
-                      </p>
-                      <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#665940]">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f0e7] px-2.5 py-1">
-                          <Wifi size={12} /> High-speed Wi-Fi
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f0e7] px-2.5 py-1">
-                          <Coffee size={12} /> Breakfast & Coffee
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#f4f0e7] px-2.5 py-1">
-                          <ShieldCheck size={12} /> {t('Private Suite')}
-                        </span>
-                      </div>
-                    </div>
-                    <Link
-                      to={`/book?room=${room.id}`}
-                      className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#24342a] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition hover:bg-[#35463b]"
-                    >
-                      {t('Book this room')} <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </article>
+          {!roomsError && !roomsLoading && rooms.length > 0 && (
+            <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {rooms.map((room) => (
+                <RoomCard key={room.id} room={room} />
               ))}
             </div>
           )}
         </div>
       </section>
 
-      <section className="bg-[#eee8dc] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="border-t border-slate-100 bg-white px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#665940]">
+            <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
               {t('Planning a visit?')}
             </p>
-            <h2 className="mt-2 font-serif text-2xl text-stone-900 sm:text-3xl">
+            <h2 className="mt-2 font-manrope text-2xl font-normal text-slate-900 sm:text-3xl">
               {t('We’ll help you find the right stay in Nyamirambo / Kivugiza.')}
             </h2>
           </div>
           <Link
             to="/book"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#24342a] px-6 py-3.5 text-sm font-medium text-white transition hover:bg-[#35332d]"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
           >
             {t('Book a room')} <ArrowRight size={15} />
           </Link>
@@ -261,56 +279,64 @@ function GalleryPage({
 
   return (
     <main>
-      {/* Responsive Gallery Banner for Phone, Laptop & PC */}
-      <section className="relative overflow-hidden bg-[#18251d] px-4 py-10 text-white sm:px-6 sm:py-14 lg:px-8 lg:py-18">
+      {/* Centered Dark Subpage Banner matching Luma & Lua */}
+      <section className="relative overflow-hidden bg-brand-hero px-4 py-16 text-center text-white sm:px-6 sm:py-24 lg:px-8">
         <img
           src="/media/si.jpeg"
           alt="Silent Villa interior gallery"
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#131f18]/95 via-[#18251d]/85 to-[#18251d]/70" />
-        <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/65 to-slate-950/60" />
+
+        <div className="relative z-10 mx-auto max-w-3xl">
           <Reveal>
-            <p className="text-xs uppercase tracking-[0.32em] text-[#d8c28f]">{t('Silent Villa · Gallery')}</p>
-            <div className="mt-4 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-              <h1 className="max-w-3xl font-serif text-4xl leading-[0.96] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">
-                {t('A glimpse of')}{' '}
-                <span className="italic text-[#d8c28f]">{t('your stay.')}</span>
-              </h1>
-              <p className="max-w-md text-sm leading-relaxed text-stone-200 sm:text-base">
-                {t('Explore photographs added by the Silent Villa team. Select any image to view it up close.')}
-              </p>
-            </div>
+            <h1 className="font-manrope text-4xl font-bold tracking-tight text-white sm:text-5xl">
+              {t('A glimpse of')} {t('your stay.')}
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              {t('Explore photographs added by the Silent Villa team. Select any image to view it up close.')}
+            </p>
+            <p className="mt-4 text-xs font-medium text-slate-300">
+              <Link to="/" className="transition hover:text-white">
+                {t('Home')}
+              </Link>{' '}
+              <span className="mx-1.5 text-slate-500">/</span>{' '}
+              <span className="text-brand-teal">{t('Gallery')}</span>
+            </p>
           </Reveal>
         </div>
       </section>
 
-      <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="bg-slate-50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-7 flex items-center justify-between border-b border-stone-300 pb-4">
-            <p className="text-xs uppercase tracking-[0.25em] text-[#665940]">{t('The villa, in real life')}</p>
-            <p className="text-sm text-stone-500">
-              {gallery.length} {t('photographs')}
+          <div className="mb-8 flex items-center justify-between border-b border-slate-200 pb-4">
+            <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
+              {t('The villa, in real life')}
             </p>
+            {!galleryLoading && !galleryError && (
+              <p className="text-sm font-medium text-slate-500">
+                {gallery.length} {t('photographs')}
+              </p>
+            )}
           </div>
           {galleryError ? (
-            <p role="alert" className="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-600">
+            <p role="alert" className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-sm">
               {t('The gallery could not be loaded. Please try again later.')}
             </p>
           ) : galleryLoading ? (
-            <p role="status" className="rounded-xl border border-stone-200 bg-white p-5 text-sm text-stone-500">
+            <p role="status" className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm">
               {t('Loading gallery…')}
             </p>
           ) : gallery.length === 0 ? (
-            <p className="rounded-xl border border-stone-200 bg-white p-10 text-center text-sm text-stone-600">
+            <p className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600 shadow-sm">
               {t('No photos have been added to the gallery yet.')}
             </p>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:auto-rows-[250px] lg:grid-cols-12">
+            <div className="grid gap-5 sm:grid-cols-2 lg:auto-rows-[250px] lg:grid-flow-dense lg:grid-cols-12">
               {gallery.map((image, index) => (
                 <div
                   key={image.id}
-                  className={`rounded-3xl ${
+                  className={`rounded-2xl ${
                     index === 0
                       ? 'h-[320px] sm:col-span-2 sm:h-[420px] lg:col-span-7 lg:row-span-2 lg:h-full'
                       : 'h-[240px] lg:col-span-5 lg:h-full'
@@ -320,33 +346,36 @@ function GalleryPage({
                     type="button"
                     onClick={() => onSelectImage(index)}
                     aria-label={`Open full-size image: ${image.altText || image.title}`}
-                    className="group relative h-full w-full overflow-hidden rounded-3xl bg-stone-200 text-left shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#756047]"
+                    className="group relative h-full w-full overflow-hidden rounded-2xl border border-slate-100 bg-slate-200 text-left shadow-sm transition hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
                   >
                     <img
                       src={imageUrl(image.imageUrl)}
                       alt={image.altText || image.title}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
+                      className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105"
                     />
-                    <span className="absolute inset-0 bg-gradient-to-t from-[#18251d]/80 via-transparent to-transparent opacity-80 transition group-hover:opacity-100" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-80 transition group-hover:opacity-100" />
                     <span className="absolute bottom-5 left-5 text-white">
-                      <span className="block text-[10px] uppercase tracking-[0.25em] text-[#d8c28f]">
+                      <span className="block text-[10px] font-bold uppercase tracking-[2px] text-brand-teal">
                         Silent Villa · 0{index + 1}
                       </span>
-                      <span className="mt-1 block font-serif text-2xl">{image.title}</span>
+                      <span className="mt-1 block font-manrope text-xl font-medium">{image.title}</span>
                     </span>
                   </button>
                 </div>
               ))}
             </div>
           )}
-          <div className="mt-12 flex flex-col gap-4 border-t border-stone-300 pt-7 sm:flex-row sm:items-center sm:justify-between">
-            <p className="font-serif text-2xl text-stone-800">{t('Seen enough to imagine your stay?')}</p>
+
+          <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-7 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-manrope text-2xl font-normal text-slate-900">
+              {t('Seen enough to imagine your stay?')}
+            </p>
             <a
               href="tel:+250796899937"
-              className="inline-flex items-center gap-2 text-sm font-medium text-stone-900 transition hover:text-[#665940]"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
             >
-              {t('Contact the villa')} <ArrowRight size={16} />
+              {t('Contact the villa')} <ArrowRight size={15} />
             </a>
           </div>
         </div>
@@ -362,7 +391,7 @@ function FaqSection() {
   const questions = [
     [
       'How do I book a room?',
-      'Choose a room and submit the booking request form. You will receive immediate confirmation instructions once your request is submitted.',
+      'Choose a room and submit the booking request form. The Silent Villa team will contact you to confirm your stay.',
     ],
     [
       'Can multiple guests book the same room on the same day?',
@@ -383,45 +412,54 @@ function FaqSection() {
   ]
 
   return (
-    <section id="faqs" className="bg-[#f4f0e7] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-      <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16">
+    <section id="faqs" className="border-t border-slate-100 bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
         <Reveal>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#7d644d] sm:text-xs">
+          <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
             {t('A little help')}
           </p>
-          <h2 className="mt-3 max-w-md font-serif text-3xl leading-tight tracking-[-0.035em] text-stone-900 sm:text-5xl">
+          <h2 className="mt-2 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl">
             {t('Your questions, answered.')}
           </h2>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-stone-600 sm:text-base">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-600 sm:text-base">
             {t('Find the details you need before choosing your room.')}
           </p>
           <a
             href="tel:+250796899937"
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-stone-300 px-4 py-2.5 text-sm font-medium text-stone-800 transition hover:border-[#24342a] hover:bg-white"
+            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-teal px-5 py-2.5 text-sm font-semibold text-brand-teal transition hover:bg-brand-teal/10"
           >
             {t('Still have a question?')} <Phone size={15} />
           </a>
         </Reveal>
-        <div className="divide-y divide-stone-300 border-y border-stone-300">
+
+        <div className="space-y-3">
           {questions.map(([question, answer], index) => {
             const isOpen = openQuestion === index
             const answerId = `faq-answer-${index}`
             return (
-              <motion.article key={question} initial={false} className="py-1">
+              <motion.article
+                key={question}
+                initial={false}
+                className="overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shadow-xs transition hover:border-slate-200"
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={answerId}
                   onClick={() => setOpenQuestion(isOpen ? null : index)}
-                  className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left sm:min-h-[72px] sm:py-5"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
                 >
-                  <span className="font-serif text-xl leading-snug text-stone-900 sm:text-2xl">
+                  <span className="font-manrope text-lg font-medium text-slate-900 sm:text-xl">
                     {t(question)}
                   </span>
                   <motion.span
                     animate={{ rotate: isOpen ? 180 : 0 }}
                     transition={{ duration: shouldReduceMotion ? 0 : 0.22 }}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-stone-300 text-[#665940]"
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border transition ${
+                      isOpen
+                        ? 'border-brand-teal bg-brand-teal text-white'
+                        : 'border-slate-200 bg-white text-slate-600'
+                    }`}
                   >
                     <ChevronDown size={17} />
                   </motion.span>
@@ -436,7 +474,7 @@ function FaqSection() {
                       transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
-                      <p className="max-w-2xl pb-5 pr-10 text-sm leading-relaxed text-stone-600 sm:pb-6 sm:text-base">
+                      <p className="border-t border-slate-200/70 bg-white px-5 py-4 text-sm leading-relaxed text-slate-600 sm:px-6 sm:py-5 sm:text-base">
                         {t(answer)}
                       </p>
                     </motion.div>
@@ -464,10 +502,10 @@ function Reveal({
 
   return (
     <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
       whileInView={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -495,6 +533,7 @@ function VillaSite() {
   const [galleryError, setGalleryError] = useState('')
   const [quickBook, setQuickBook] = useState({
     checkIn: new Date().toISOString().slice(0, 10),
+    stayType: 'long_stay',
     guests: '2',
   })
 
@@ -635,112 +674,132 @@ function VillaSite() {
       title: 'Short Stay',
       desc: 'A comfortable base for short visits and weekend escapes.',
       icon: Compass,
-      tag: 'Flexible Stays',
     },
     {
       title: 'Long Stays',
       desc: 'A calm, comfortable setting for longer stays, with kitchen services.',
       icon: BedDouble,
-      tag: 'Extended Comfort',
     },
     {
       title: 'Family Stays',
       desc: 'Flexible stays with comfort and privacy for the whole family.',
       icon: Users,
-      tag: 'Private Suites',
     },
     {
       title: 'Food & Beverages',
       desc: 'Food and beverage options during your stay.',
       icon: Coffee,
-      tag: 'In-Villa Dining',
     },
     {
       title: 'Massage & Wellness',
       desc: 'Massage and wellness to help you unwind.',
       icon: HeartHandshake,
-      tag: 'Restorative Care',
     },
   ]
 
   const currentHero = heroShowcaseSlides[heroSlide] || heroShowcaseSlides[0]
+  const collagePhotos = [
+    gallery[0]?.imageUrl ? imageUrl(gallery[0].imageUrl) : '/media/si.jpeg',
+    gallery[1]?.imageUrl ? imageUrl(gallery[1].imageUrl) : '/media/room-2.jpg',
+    gallery[2]?.imageUrl ? imageUrl(gallery[2].imageUrl) : '/media/aaka.jpeg',
+    gallery[3]?.imageUrl
+      ? imageUrl(gallery[3].imageUrl)
+      : '/media/WhatsApp%20Image%202026-11-10%20at%2019.54.25.jpeg',
+  ]
 
   return (
-    <div className="min-h-screen bg-[#f4f0e7] text-stone-900">
+    <div className="min-h-screen bg-white text-slate-800">
       <motion.div
-        className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-gradient-to-r from-[#bda06b] via-[#f2dfb4] to-[#bda06b]"
+        className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-brand-teal"
         style={{ scaleX: scrollProgress }}
         aria-hidden="true"
       />
 
+      {/* Sticky White Header matching Luma & Lua */}
       <header
-        className={`sticky top-0 z-50 border-b border-white/10 bg-[#15221a]/95 backdrop-blur-xl transition-all duration-300 ${
-          isScrolled ? 'shadow-[0_14px_40px_rgba(0,0,0,0.32)]' : ''
+        className={`sticky top-0 z-50 border-b border-slate-100 bg-white transition-shadow duration-300 ${
+          isScrolled ? 'shadow-md' : 'shadow-sm'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8">
+        {/* Top Contact Utility Bar */}
+        <div className="hidden border-b border-slate-100 bg-white md:block">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-xs text-slate-600 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <a href="tel:+250796899937" className="transition hover:text-brand-teal">
+                <strong className="font-semibold text-slate-700">Tel:</strong> +250 796 899 937
+              </a>
+              <span className="text-slate-300">·</span>
+              <span>Nyamirambo / Kivugiza, KN 288 St, Kigali</span>
+              <span className="text-slate-300">·</span>
+              <span>227V+FJ Kigali</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <a
+                href="https://wa.me/250796899937"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-200"
+              >
+                <MessageCircle size={13} className="text-brand-teal" />
+                <span>WhatsApp · 0796 899 937</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Nav Bar */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="inline-flex shrink-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d8c28f]"
+            className="inline-flex shrink-0 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal"
             aria-label="Silent Villa home"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <BrandLogo variant="dark" size="md" />
+            <BrandLogo variant="light" size="md" />
           </Link>
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                to={item.href}
-                aria-current={
-                  (item.href === '/' && currentPath === '/') ||
-                  (item.href === '/rooms' && currentPath === '/rooms') ||
-                  (item.href === '/gallery' && currentPath === '/gallery') ||
-                  (item.href.startsWith('/#') && currentPath === '/' && activeSection === item.href.slice(2))
-                    ? 'page'
-                    : undefined
-                }
-                className={`nav-link relative rounded-full px-3.5 py-2 text-[13px] font-medium tracking-wide transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#bda06b] ${
-                  (item.href === '/rooms' && currentPath === '/rooms') ||
-                  (item.href === '/' && currentPath === '/' && activeSection === 'home') ||
-                  (item.href === '/gallery' && currentPath === '/gallery') ||
-                  (item.href.startsWith('/#') && currentPath === '/' && activeSection === item.href.slice(2))
-                    ? 'text-[#f2ddb5]'
-                    : 'text-stone-300 hover:text-white'
-                }`}
-              >
-                {t(item.label)}
-              </Link>
-            ))}
+          <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
+            {navItems.map((item) => {
+              const isCurrent =
+                (item.href === '/' && currentPath === '/' && activeSection === 'home') ||
+                (item.href === '/rooms' && currentPath === '/rooms') ||
+                (item.href === '/gallery' && currentPath === '/gallery') ||
+                (item.href.startsWith('/#') && currentPath === '/' && activeSection === item.href.slice(2))
+              return (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`nav-link text-sm transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-teal ${
+                    isCurrent ? 'font-semibold text-brand-teal' : 'font-medium text-slate-700 hover:text-brand-teal'
+                  }`}
+                >
+                  {t(item.label)}
+                </Link>
+              )
+            })}
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <LanguageSwitch />
+            <LanguageSwitch light />
             <Link
               to="/book"
-              className="inline-flex items-center gap-2 rounded-full border border-[#d8c28f]/40 bg-white/5 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#f2dfb4] transition duration-300 hover:border-[#d8c28f] hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-lg bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
             >
-              <CalendarDays size={14} /> {t('Book your stay')}
+              <CalendarDays size={15} /> {t('Book your stay')}
             </Link>
-            <a
-              href="tel:+250796899937"
-              className="inline-flex items-center gap-2 rounded-full bg-[#bda06b] px-5 py-2.5 text-sm font-semibold text-[#18251d] transition duration-300 hover:bg-[#dfcc9f] hover:shadow-[0_8px_24px_rgba(212,179,127,0.28)]"
-            >
-              {t('Call to enquire')} <Phone size={15} />
-            </a>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <span className="hidden min-[360px]:inline-flex">
-              <LanguageSwitch compact />
+              <LanguageSwitch compact light />
             </span>
             <button
               type="button"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-stone-100"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50"
               onClick={() => setMobileMenuOpen((current) => !current)}
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -751,23 +810,23 @@ function VillaSite() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: -12 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
               animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? {} : { opacity: 0, y: -8 }}
               id="mobile-navigation"
-              className="absolute inset-x-0 top-full border-t border-white/10 bg-[#142018]/98 shadow-[0_18px_32px_rgba(0,0,0,0.35)] lg:hidden"
+              className="absolute inset-x-0 top-full border-t border-slate-100 bg-white shadow-xl lg:hidden"
             >
               <nav aria-label="Mobile navigation" className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
                 {navItems.map((item) => (
                   <Link
                     key={item.label}
                     to={item.href}
-                    className={`rounded-full px-4 py-3 text-sm transition ${
+                    className={`rounded-lg px-4 py-2.5 text-sm font-medium transition ${
                       (item.href === '/rooms' && currentPath === '/rooms') ||
                       (item.href === '/' && currentPath === '/') ||
                       (item.href === '/gallery' && currentPath === '/gallery')
-                        ? 'bg-white/10 text-[#f2ddb5]'
-                        : 'text-stone-200 hover:bg-white/5'
+                        ? 'bg-brand-teal/10 font-semibold text-brand-teal'
+                        : 'text-slate-700 hover:bg-slate-50'
                     }`}
                     onClick={() => setMobileMenuOpen(false)}
                   >
@@ -777,21 +836,21 @@ function VillaSite() {
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <Link
                     to="/book"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8c28f]/40 bg-white/5 px-4 py-3 text-sm font-medium text-[#f2ddb5]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-teal px-4 py-3 text-sm font-semibold text-white"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     {t('Book your stay')}
                   </Link>
                   <a
                     href="tel:+250796899937"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#bda06b] px-4 py-3 text-sm font-semibold text-[#18251d]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-teal px-4 py-3 text-sm font-semibold text-brand-teal"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {t('Call to enquire')} <Phone size={15} />
+                    <Phone size={15} /> {t('Call to enquire')}
                   </a>
                 </div>
-                <div className="mt-1 flex justify-center min-[360px]:hidden">
-                  <LanguageSwitch compact />
+                <div className="mt-2 flex justify-center min-[360px]:hidden">
+                  <LanguageSwitch compact light />
                 </div>
               </nav>
             </motion.div>
@@ -810,375 +869,370 @@ function VillaSite() {
         />
       ) : (
         <main>
-          {/* RESPONSIVE BOUTIQUE GUESTHOUSE HERO BANNER (FITS PHONE, LAPTOP & PC) */}
+          {/* CENTERED FULL-BLEED HERO MATCHING LUMA & LUA */}
           <section
             id="home"
-            className="relative isolate flex flex-col justify-between overflow-hidden bg-[#121e17] text-white"
+            className="relative isolate flex min-h-[70vh] flex-col items-center justify-center overflow-hidden bg-brand-hero px-4 pt-20 pb-32 text-center text-white sm:px-6 sm:pt-28 sm:pb-36 lg:px-8 2xl:max-h-[900px]"
           >
-            {/* Full-bleed crossfading authentic villa photography background */}
             <AnimatePresence initial={false}>
               <motion.img
                 key={currentHero.src}
                 src={currentHero.src}
                 alt={currentHero.title}
                 initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.03 }}
-                animate={{ opacity: 0.34, scale: 1 }}
+                animate={{ opacity: 0.48, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 1.2, ease: 'easeOut' }}
                 className="absolute inset-0 -z-20 h-full w-full object-cover"
               />
             </AnimatePresence>
 
-            {/* Warm dark-forest gradients for crisp legibility on every screen */}
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#0e1812]/95 via-[#131f18]/85 to-[#131f18]/65" />
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#111c15] via-transparent to-[#0f1913]/55" />
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/60 via-slate-900/60 to-slate-950/50" />
 
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:px-8 lg:py-14 xl:py-16">
-              {/* Left Column: Hero Copy, CTAs & Compact Quick Availability Bar */}
-              <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-                animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: 'easeOut' }}
-                className="min-w-0"
-              >
-                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-[#d8c28f]/35 bg-black/35 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#e5cc9b] backdrop-blur-md sm:px-4 sm:text-xs">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#d8c28f]" />
-                  <span className="truncate">
-                    {t('Guest House · Kigali')} · {t('Where comfort meets silence')}
-                  </span>
-                </div>
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+              animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: 'easeOut' }}
+              className="mx-auto max-w-4xl"
+            >
+              <h1 className="font-manrope text-4xl font-bold tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
+                Silent Villa
+              </h1>
 
-                <h1 className="mt-4 font-serif text-4xl leading-[0.98] tracking-[-0.035em] sm:mt-5 sm:text-5xl lg:text-[3.4rem] xl:text-[4rem]">
-                  {t('A stay made for Kigali.')}
-                </h1>
+              <p className="mt-3 font-manrope text-sm font-medium uppercase tracking-[2px] text-slate-200 sm:text-xl">
+                {t('Guest House · Kigali')} · {t('Where comfort meets silence')}
+              </p>
 
-                <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-stone-200 sm:mt-4 sm:text-base">
-                  {t(
-                    'Welcome to Silent Villa, a peaceful escape where comfort meets calm. Enjoy your stay in a quiet, relaxing environment designed for rest and refreshment.',
-                  )}
-                </p>
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                {t(
+                  'Welcome to Silent Villa, a peaceful escape where comfort meets calm. Enjoy your stay in a quiet, relaxing environment designed for rest and refreshment.',
+                )}
+              </p>
 
-                <div className="mt-6 flex flex-col gap-2.5 min-[420px]:flex-row sm:mt-7 sm:gap-3">
-                  <a
-                    href="#rooms"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#c9aa73] px-6 py-3 text-sm font-semibold text-[#18251d] shadow-[0_12px_28px_rgba(201,170,115,0.28)] transition hover:-translate-y-0.5 hover:bg-[#dfc48e]"
-                  >
-                    {t('Explore rooms')} <ArrowRight size={15} />
-                  </a>
-                  <Link
-                    to="/book"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:border-[#d8c28f] hover:bg-white/15"
-                  >
-                    {t('Book your stay')} <CalendarDays size={15} />
-                  </Link>
-                </div>
-
-                {/* Responsive Quick Reservation Bar */}
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    const params = new URLSearchParams({
-                      checkIn: quickBook.checkIn,
-                      guests: quickBook.guests,
-                    })
-                    navigate(`/book?${params.toString()}`)
-                  }}
-                  className="mt-6 grid gap-2 rounded-2xl border border-white/15 bg-[#142018]/85 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.4)] backdrop-blur-xl sm:mt-7 sm:grid-cols-[1fr_0.85fr_auto] sm:items-center sm:rounded-full"
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href="#rooms"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-teal-hover"
                 >
-                  <label className="group flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 transition hover:border-[#d8c28f]/40 sm:rounded-full">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#bda06b]/20 text-[#d8c28f]">
-                      <CalendarDays size={15} />
-                    </span>
-                    <span className="min-w-0 flex-1 text-left">
-                      <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#d8c28f]">
-                        {t('Check-in')}
-                      </span>
-                      <input
-                        type="date"
-                        value={quickBook.checkIn}
-                        min={new Date().toISOString().slice(0, 10)}
-                        onChange={(e) => setQuickBook({ ...quickBook, checkIn: e.target.value })}
-                        className="w-full cursor-pointer bg-transparent text-xs font-medium text-white outline-none [color-scheme:dark]"
-                      />
-                    </span>
-                  </label>
-
-                  <label className="group flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 transition hover:border-[#d8c28f]/40 sm:rounded-full">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#bda06b]/20 text-[#d8c28f]">
-                      <Users size={15} />
-                    </span>
-                    <span className="min-w-0 flex-1 text-left">
-                      <span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#d8c28f]">
-                        {t('Guests')}
-                      </span>
-                      <select
-                        value={quickBook.guests}
-                        onChange={(e) => setQuickBook({ ...quickBook, guests: e.target.value })}
-                        className="w-full cursor-pointer bg-transparent text-xs font-medium text-white outline-none [&>option]:bg-[#18251d]"
-                      >
-                        {[1, 2, 3, 4, 5, 6].map((n) => (
-                          <option key={n} value={n}>
-                            {n} {t(n === 1 ? 'guest' : 'guests')}
-                          </option>
-                        ))}
-                      </select>
-                    </span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#d8c28f] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#18251d] shadow-md transition hover:bg-[#f2dfb4] sm:rounded-full"
-                  >
-                    {t('Reserve your stay')} <ArrowRight size={14} />
-                  </button>
-                </form>
-              </motion.div>
-
-              {/* Right Column: Proportional Boutique Suite Showcase Frame */}
-              <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }}
-                animate={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.08, ease: 'easeOut' }}
-                className="min-w-0"
-              >
-                <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#16241c]/90 p-2.5 shadow-[0_28px_70px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-3">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-stone-900 sm:aspect-[16/9] lg:aspect-[16/10]">
-                    <AnimatePresence mode="wait">
-                      <motion.img
-                        key={currentHero.src}
-                        src={currentHero.src}
-                        alt={currentHero.title}
-                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.03 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="h-full w-full object-cover"
-                      />
-                    </AnimatePresence>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f1a14]/90 via-[#0f1a14]/20 to-transparent" />
-
-                    <div className="absolute left-3.5 right-3.5 top-3.5 flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full border border-[#d8c28f]/40 bg-black/55 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f2dfb4] backdrop-blur-md">
-                        {currentHero.tag}
-                      </span>
-                      <span className="rounded-full bg-[#18251d]/85 px-3 py-1 text-[11px] font-semibold text-[#e5cc9b] backdrop-blur-md">
-                        RWF 10,000 – 15,000
-                      </span>
-                    </div>
-
-                    <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate font-serif text-xl text-white sm:text-2xl">
-                          {currentHero.title}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-stone-200">{currentHero.subtitle}</p>
-                      </div>
-                      <div className="flex shrink-0 gap-1.5">
-                        {heroShowcaseSlides.map((slide, idx) => (
-                          <button
-                            key={slide.src}
-                            type="button"
-                            aria-label={`Show ${slide.title}`}
-                            onClick={() => setHeroSlide(idx)}
-                            className={`h-2 rounded-full transition-all ${
-                              heroSlide === idx ? 'w-5 bg-[#d8c28f]' : 'w-2 bg-white/40 hover:bg-white/70'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Bottom Hero Status Bar */}
-            <div className="border-t border-white/10 bg-black/40 backdrop-blur-md">
-              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-stone-300 sm:px-6 lg:px-8">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Phone size={13} className="text-[#d8c28f]" /> 0796 899 937
-                  </span>
-                  <span className="hidden h-3.5 w-px bg-white/25 sm:block" />
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={13} className="text-[#d8c28f]" /> Nyamirambo / Kivugiza · KN 288 St · 227V+FJ
-                    Kigali, Rwanda
-                  </span>
-                </div>
-                <div className="hidden items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-[#d8c28f] sm:flex">
-                  <span>{t('Calm surroundings')}</span>
-                  <span>·</span>
-                  <span>{t('Warm hospitality')}</span>
-                </div>
+                  <BedDouble size={16} /> {t('Explore rooms')}
+                </a>
+                <Link
+                  to="/book"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                >
+                  <CalendarDays size={16} /> {t('Book your stay')}
+                </Link>
+                <a
+                  href="tel:+250796899937"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                >
+                  <Phone size={15} /> {t('Call to enquire')}
+                </a>
               </div>
-            </div>
+            </motion.div>
           </section>
 
-          {/* AVAILABLE ROOMS SECTION */}
-          <section id="rooms" className="scroll-mt-20 bg-[#f4f0e7] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-            <div className="mx-auto max-w-7xl">
-              <div className="mb-8 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#806947] sm:text-xs">
-                    {t('Find your fit')}
-                  </p>
-                  <h2 className="mt-2 font-serif text-3xl leading-tight tracking-[-0.035em] text-stone-900 sm:text-5xl lg:text-6xl">
-                    {t('Available rooms')}
-                  </h2>
-                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
-                    {t('Choose a room and send us your dates. Our team will confirm your reservation.')}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link
-                    to="/rooms"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#24342a] bg-[#24342a] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#35463b]"
-                  >
-                    {t('View all rooms')} <ArrowRight size={15} />
-                  </Link>
-                  <a
-                    href="tel:+250796899937"
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 transition hover:border-[#24342a]"
-                  >
-                    {t('Ask about a room')} <Phone size={15} />
-                  </a>
-                </div>
-              </div>
+          {/* OVERLAPPING FLOATING RESERVATION BAR (-mt-12) */}
+          <div className="relative z-20 mx-auto -mt-12 max-w-5xl px-4 sm:px-6 lg:px-8">
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                const params = new URLSearchParams({
+                  checkIn: quickBook.checkIn,
+                  stayType: quickBook.stayType,
+                  guests: quickBook.guests,
+                })
+                navigate(`/book?${params.toString()}`)
+              }}
+              className="grid overflow-hidden rounded-xl border border-slate-100 bg-white shadow-xl md:grid-cols-4 md:divide-x md:divide-slate-100"
+            >
+              <label className="flex cursor-pointer flex-col justify-center border-b border-slate-100 p-4 transition hover:bg-slate-50/70 sm:p-5 md:border-b-0">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <CalendarDays size={13} className="text-brand-teal" /> {t('Check-in')}
+                </span>
+                <input
+                  type="date"
+                  value={quickBook.checkIn}
+                  min={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => setQuickBook({ ...quickBook, checkIn: e.target.value })}
+                  className="mt-1.5 w-full cursor-pointer bg-transparent font-manrope text-base font-semibold text-slate-900 outline-none"
+                />
+              </label>
 
-              {roomsError ? (
-                <p role="alert" className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-600 sm:p-7">
-                  {t('Rooms could not be loaded right now. Please try again shortly.')}
-                </p>
-              ) : roomsLoading ? (
-                <p role="status" className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-500 sm:p-7">
-                  {t('Loading available rooms…')}
-                </p>
-              ) : rooms.length === 0 ? (
-                <p className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-600 sm:p-7">
-                  {t('There are no rooms listed right now. Please check back soon or contact Silent Villa.')}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {rooms.map((room, index) => (
-                    <motion.div
-                      key={room.id}
-                      initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                      whileInView={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.12 }}
-                      transition={{ delay: shouldReduceMotion ? 0 : index * 0.07, duration: 0.5 }}
-                    >
-                      <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-stone-200/90 bg-white shadow-[0_12px_32px_rgba(36,52,42,0.06)] transition duration-300 hover:-translate-y-1 hover:border-[#bda06b]/60 hover:shadow-[0_24px_60px_rgba(36,52,42,0.14)]">
-                        <div className="relative aspect-[4/3] overflow-hidden bg-stone-200">
-                          <img
-                            src={imageUrl(room.imageUrl)}
-                            alt={room.name}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                          />
-                          <span className="absolute inset-0 bg-gradient-to-t from-[#17241c]/45 via-transparent to-transparent" />
-                          <span className="absolute left-4 top-4 rounded-full bg-[#18251d]/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#e5cc9b] backdrop-blur-md">
-                            Suite 0{index + 1}
-                          </span>
-                        </div>
-                        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                          <div>
-                            <h3 className="font-serif text-2xl leading-tight text-stone-900 sm:text-3xl">
-                              {room.name}
-                            </h3>
-                            <p className="mt-2.5 min-h-10 text-sm leading-relaxed text-stone-600">
-                              {room.description || t('A comfortable room for a peaceful stay.')}
-                            </p>
-                          </div>
-                          <div className="mt-6 flex flex-wrap items-end justify-between gap-3 border-t border-stone-100 pt-4">
-                            <p className="text-base font-semibold text-[#665940]">
-                              RWF {Number(room.price).toLocaleString()}
-                              <span className="mt-0.5 block text-xs font-normal text-stone-500">
-                                {t('per night')}
-                              </span>
-                            </p>
-                            <Link
-                              to={`/book?room=${room.id}`}
-                              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#24342a] px-5 py-2.5 text-center text-sm font-medium text-white transition hover:bg-[#35463b] sm:flex-none"
-                            >
-                              {t('Book this room')} <ArrowRight size={14} />
-                            </Link>
-                          </div>
-                        </div>
-                      </article>
-                    </motion.div>
+              <label className="flex cursor-pointer flex-col justify-center border-b border-slate-100 p-4 transition hover:bg-slate-50/70 sm:p-5 md:border-b-0">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <Clock3 size={13} className="text-brand-teal" /> {t('Stay type')}
+                </span>
+                <select
+                  value={quickBook.stayType}
+                  onChange={(e) => setQuickBook({ ...quickBook, stayType: e.target.value })}
+                  className="mt-1.5 w-full cursor-pointer bg-transparent font-manrope text-base font-semibold text-slate-900 outline-none"
+                >
+                  <option value="long_stay">{t('Nightly & Long Stays')}</option>
+                  <option value="short_stay">{t('Short Stay (Hourly)')}</option>
+                </select>
+              </label>
+
+              <label className="flex cursor-pointer flex-col justify-center border-b border-slate-100 p-4 transition hover:bg-slate-50/70 sm:p-5 md:border-b-0">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <Users size={13} className="text-brand-teal" /> {t('Guests')}
+                </span>
+                <select
+                  value={quickBook.guests}
+                  onChange={(e) => setQuickBook({ ...quickBook, guests: e.target.value })}
+                  className="mt-1.5 w-full cursor-pointer bg-transparent font-manrope text-lg font-medium text-slate-900 outline-none"
+                >
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <option key={n} value={n}>
+                      {String(n).padStart(2, '0')} {t(n === 1 ? 'guest' : 'guests')}
+                    </option>
                   ))}
-                </div>
-              )}
-            </div>
-          </section>
+                </select>
+              </label>
 
-          {/* EXPERIENCES & SERVICES SECTION */}
-          <section id="experiences" className="scroll-mt-20 bg-[#ebe4d6] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-            <div className="mx-auto max-w-7xl">
+              <div className="flex flex-col justify-center bg-slate-50/50 p-4 sm:p-5">
+                <span className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-brand-teal">
+                  <MapPin size={12} /> Nyamirambo / Kivugiza
+                </span>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-teal px-4 py-2.5 font-manrope text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-brand-teal-hover"
+                >
+                  {t('Check Room Availability')}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* STORY / WELCOME SPLIT SECTION (bg-white) */}
+          <section className="bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
+            <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <Reveal>
-                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#756047]">
-                      {t('Made for your kind of stay')}
-                    </p>
-                    <h2 className="mt-3 font-serif text-3xl leading-tight tracking-[-0.035em] text-stone-900 sm:text-5xl lg:text-6xl">
-                      {t('Stay a night.')}{' '}
-                      <span className="italic text-[#756047]">{t('Stay a while.')}</span>
-                    </h2>
-                  </div>
-                  <p className="max-w-md text-sm leading-relaxed text-stone-600 sm:text-base">
+                <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
+                  {t('Where comfort meets silence')}
+                </p>
+                <h2 className="mt-3 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                  {t('A stay made for Kigali.')}
+                </h2>
+                <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  <p>
+                    {t(
+                      'Welcome to Silent Villa in Nyamirambo / Kivugiza — a peaceful guesthouse where comfort meets calm. Reserve a room for a Short Stay (by the hour) or an Overnight / Extended Stay.',
+                    )}
+                  </p>
+                  <p>
                     {t(
                       'Escape the noise of the city and discover true comfort. Every detail is designed for relaxation, privacy, and peace of mind — your perfect home away from home in Kigali.',
                     )}
                   </p>
                 </div>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link
+                    to="/rooms"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-teal px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+                  >
+                    {t('Explore rooms')}
+                  </Link>
+                  <Link
+                    to="/book"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-teal px-6 py-3 text-sm font-semibold text-brand-teal transition hover:bg-brand-teal/10"
+                  >
+                    {t('Book your stay')}
+                  </Link>
+                </div>
               </Reveal>
 
-              <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-                {services.map(({ title, desc, icon: Icon, tag }) => (
-                  <div
-                    key={title}
-                    className="flex h-full flex-col justify-between rounded-2xl border border-stone-300/80 bg-[#f9f6f0] p-6 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#bda06b] hover:bg-white hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#24342a] text-[#d8c28f]">
-                          <Icon size={20} />
-                        </span>
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#756047]">
-                          {tag}
-                        </span>
-                      </div>
-                      <h3 className="mt-5 font-serif text-2xl text-stone-900">{t(title)}</h3>
-                      <p className="mt-2 text-xs leading-relaxed text-stone-600 sm:text-sm">{t(desc)}</p>
-                    </div>
-                    <div className="mt-5 border-t border-stone-200/80 pt-3 text-[11px] font-medium text-[#665940]">
-                      Silent Villa Guest House
-                    </div>
+              <Reveal delay={0.08}>
+                <div className="relative">
+                  <div className="overflow-hidden rounded-2xl shadow-xl">
+                    <img
+                      src="/media/room-1.jpg"
+                      alt="Silent Villa suite in Nyamirambo, Kigali"
+                      className="h-[340px] w-full object-cover sm:h-[460px]"
+                    />
                   </div>
-                ))}
+                  <div className="mt-4 rounded-xl border border-slate-100 bg-white p-4 shadow-xl sm:absolute sm:bottom-6 sm:-left-6 sm:mt-0 sm:max-w-xs sm:p-5">
+                    <p className="text-xs font-semibold text-slate-900">Nyamirambo / Kivugiza · KN 288 St</p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {t('Short Stay (Same-day hourly)')} &amp; {t('Nightly & Long Stays')}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+
+          {/* AVAILABLE ROOMS SECTION (bg-slate-50) */}
+          <section id="rooms" className="scroll-mt-24 border-t border-slate-100 bg-slate-50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <div className="mx-auto max-w-2xl text-center">
+                <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
+                  {t('Find your fit')}
+                </p>
+                <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+                  {t('Available rooms')}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {t('Choose a room and send us your dates. Our team will confirm your reservation.')}
+                </p>
+              </div>
+
+              {roomsError ? (
+                <p role="alert" className="mt-10 rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm">
+                  {t('Rooms could not be loaded right now. Please try again shortly.')}
+                </p>
+              ) : roomsLoading ? (
+                <p role="status" className="mt-10 rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
+                  {t('Loading available rooms…')}
+                </p>
+              ) : rooms.length === 0 ? (
+                <p className="mt-10 rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm">
+                  {t('There are no rooms listed right now. Please check back soon or contact Silent Villa.')}
+                </p>
+              ) : (
+                <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                  {rooms.map((room, index) => (
+                    <motion.div
+                      key={room.id}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                      whileInView={shouldReduceMotion ? {} : { opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ delay: shouldReduceMotion ? 0 : Math.min(index, 5) * 0.06, duration: 0.5 }}
+                    >
+                      <RoomCard room={room} />
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  to="/rooms"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                >
+                  {t('View all rooms')} <ArrowRight size={15} />
+                </Link>
+                <a
+                  href="tel:+250796899937"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-brand-teal hover:text-brand-teal"
+                >
+                  {t('Ask about a room')} <Phone size={15} />
+                </a>
               </div>
             </div>
           </section>
 
-          {/* VIDEO TOUR SECTION */}
-          <section id="villa-video" className="bg-[#18251d] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+          {/* EXPERIENCES & STAGGERED COLLAGE SPLIT SECTION (bg-white) */}
+          <section id="experiences" className="scroll-mt-24 bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
+            <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+              {/* Staggered 2x2 Photo Collage matching Luma & Lua */}
+              <Reveal>
+                <div className="grid grid-cols-2 items-start gap-4">
+                  <div className="space-y-4">
+                    <div className="overflow-hidden rounded-xl shadow-md">
+                      <img
+                        src={collagePhotos[0]}
+                        alt="Silent Villa suite interior"
+                        loading="lazy"
+                        className="h-52 w-full object-cover sm:h-64"
+                      />
+                    </div>
+                    <div className="overflow-hidden rounded-xl shadow-md">
+                      <img
+                        src={collagePhotos[2]}
+                        alt="Silent Villa comfortable guest room"
+                        loading="lazy"
+                        className="h-40 w-full object-cover sm:h-48"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-4 pt-6">
+                    <div className="overflow-hidden rounded-xl shadow-md">
+                      <img
+                        src={collagePhotos[1]}
+                        alt="Handcrafted wooden headboard at Silent Villa"
+                        loading="lazy"
+                        className="h-40 w-full object-cover sm:h-48"
+                      />
+                    </div>
+                    <div className="overflow-hidden rounded-xl shadow-md">
+                      <img
+                        src={collagePhotos[3]}
+                        alt="Peaceful retreat at Silent Villa"
+                        loading="lazy"
+                        className="h-52 w-full object-cover sm:h-64"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+
+              {/* Right Content & Slate-50 Info Box */}
+              <Reveal delay={0.08}>
+                <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
+                  {t('Made for your kind of stay')}
+                </p>
+                <h2 className="mt-2 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                  <span className="block">{t('Stay a night.')}</span>
+                  <span className="block">{t('Stay a while.')}</span>
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  {t(
+                    'Escape the noise of the city and discover true comfort. Every detail is designed for relaxation, privacy, and peace of mind — your perfect home away from home in Kigali.',
+                  )}
+                </p>
+
+                <div className="mt-6 grid gap-4 rounded-xl border border-slate-100 bg-slate-50 p-5 sm:grid-cols-2">
+                  {services.map(({ title, desc, icon: Icon }) => (
+                    <div key={title} className="flex items-start gap-3">
+                      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-teal/10 text-brand-teal">
+                        <Icon size={16} />
+                      </span>
+                      <div>
+                        <h3 className="font-manrope text-sm font-medium text-slate-900">{t(title)}</h3>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{t(desc)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link
+                    to="/book"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+                  >
+                    {t('Book your stay')} <ArrowRight size={15} />
+                  </Link>
+                  <a
+                    href="tel:+250796899937"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-teal px-6 py-3 text-sm font-semibold text-brand-teal transition hover:bg-brand-teal/10"
+                  >
+                    <Phone size={15} /> {t('Call Silent Villa')}
+                  </a>
+                </div>
+              </Reveal>
+            </div>
+          </section>
+
+          {/* VIDEO TOUR SECTION (bg-slate-50) */}
+          <section id="villa-video" className="border-t border-slate-100 bg-slate-50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mx-auto max-w-7xl">
-              <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+              <div className="mx-auto max-w-2xl text-center">
                 <Reveal>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#d8c28f] sm:text-xs">
+                  <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                     {t('A look around')}
                   </p>
-                  <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight tracking-[-0.035em] sm:text-5xl md:text-6xl">
+                  <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
                     {t('See Silent Villa for yourself.')}
                   </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                    {t('Take a short look at the villa and picture your stay in Kigali.')}
+                  </p>
                 </Reveal>
-                <p className="max-w-md text-sm leading-relaxed text-stone-300 sm:text-base">
-                  {t('Take a short look at the villa and picture your stay in Kigali.')}
-                </p>
               </div>
-              <Reveal>
-                <div className="group relative aspect-video min-h-[220px] overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_24px_70px_rgba(0,0,0,0.35)] sm:rounded-3xl">
+
+              <Reveal delay={0.08}>
+                <div className="group relative mx-auto mt-10 aspect-video max-w-5xl min-h-[220px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-xl">
                   <video
                     ref={villaVideoRef}
                     className="absolute inset-0 h-full w-full object-cover"
@@ -1198,13 +1252,13 @@ function VillaSite() {
                     <button
                       type="button"
                       onClick={() => void playVillaVideo()}
-                      className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-t from-black/60 via-black/25 to-black/20 text-white transition hover:from-black/70"
+                      className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-gradient-to-t from-slate-950/70 via-slate-900/35 to-slate-950/30 text-white transition hover:from-slate-950/80"
                       aria-label={t('Play the Silent Villa video')}
                     >
-                      <span className="grid h-16 w-16 place-items-center rounded-full border border-white/70 bg-[#c9aa73] text-[#18251d] shadow-xl transition duration-300 group-hover:scale-110 sm:h-20 sm:w-20">
+                      <span className="grid h-16 w-16 place-items-center rounded-full bg-brand-teal text-white shadow-xl transition duration-300 group-hover:scale-110 group-hover:bg-brand-teal-hover sm:h-20 sm:w-20">
                         <Play size={26} fill="currentColor" className="ml-1" />
                       </span>
-                      <span className="rounded-full border border-white/30 bg-black/35 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] backdrop-blur sm:text-xs">
+                      <span className="rounded-lg border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[1.5px] backdrop-blur-sm">
                         {t('Play villa video')}
                       </span>
                     </button>
@@ -1212,7 +1266,7 @@ function VillaSite() {
                   {villaVideoError && (
                     <p
                       role="alert"
-                      className="absolute inset-x-3 bottom-3 rounded-xl bg-black/75 px-4 py-3 text-center text-xs text-white sm:inset-x-6 sm:bottom-6 sm:text-sm"
+                      className="absolute inset-x-3 bottom-3 rounded-lg bg-slate-950/85 px-4 py-3 text-center text-xs text-white sm:inset-x-6 sm:bottom-6 sm:text-sm"
                     >
                       {t(villaVideoError)}
                     </p>
@@ -1222,56 +1276,56 @@ function VillaSite() {
             </div>
           </section>
 
-          {/* GALLERY PREVIEW SECTION */}
-          <section className="bg-[#f4f0e7] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          {/* GALLERY PREVIEW SECTION (bg-white) */}
+          <section className="bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mx-auto max-w-7xl">
-              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#756047]">
+                  <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                     {t('A glimpse inside')}
                   </p>
-                  <h2 className="mt-2 font-serif text-3xl text-stone-900 sm:text-5xl">
+                  <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
                     {t('Made for the moments in between.')}
                   </h2>
                 </div>
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-800 transition hover:border-[#24342a]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
                 >
                   {t('Explore the full gallery')} <ArrowRight size={15} />
                 </Link>
               </div>
               {galleryError ? (
-                <p role="alert" className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-600">
+                <p role="alert" className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
                   {t('The gallery could not be loaded right now.')}
                 </p>
               ) : galleryLoading ? (
-                <p role="status" className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-500">
+                <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-500">
                   {t('Loading gallery…')}
                 </p>
               ) : gallery.length === 0 ? (
-                <p className="rounded-2xl border border-stone-200 bg-white p-6 text-sm text-stone-600">
+                <p className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
                   {t('Gallery photos will appear here when they are added by the Silent Villa team.')}
                 </p>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {gallery.slice(0, 4).map((item, idx) => (
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {gallery.slice(0, 4).map((item) => (
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setSelectedImage(idx)}
-                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-stone-200 text-left shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                      onClick={() => setSelectedImage(gallery.indexOf(item))}
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-100 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                     >
                       <img
                         src={imageUrl(item.imageUrl)}
                         alt={item.altText || item.title}
                         loading="lazy"
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
-                      <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80" />
-                      <span className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
-                        <span className="truncate font-serif text-lg">{item.title}</span>
-                        <Eye size={15} className="shrink-0 text-[#d8c28f]" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-80" />
+                      <span className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between text-white">
+                        <span className="truncate font-manrope text-base font-medium">{item.title}</span>
+                        <Eye size={15} className="shrink-0 text-brand-teal" />
                       </span>
                     </button>
                   ))}
@@ -1280,71 +1334,79 @@ function VillaSite() {
             </div>
           </section>
 
-          {/* LOCATION & ADDRESS SECTION */}
-          <section id="location" className="scroll-mt-20 bg-[#24342a] px-4 py-14 text-white sm:px-6 sm:py-20 lg:px-8">
-            <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_1fr] lg:items-center">
-              <Reveal>
-                <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#d8c28f]">
-                  {t('Find your way')}
-                </p>
-                <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">
-                  {t('A Kigali welcome awaits in Nyamirambo / Kivugiza.')}
-                </h2>
-                <p className="mt-4 max-w-lg text-sm leading-relaxed text-stone-300 sm:text-base">
-                  {t(
-                    'Find Silent Villa in Nyamirambo / Kivugiza on KN 288 St in Kigali, or use our Google Maps Plus Code (227V+FJ Kigali) to navigate directly to the guesthouse.',
-                  )}
-                </p>
-                <div className="mt-7 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d8c28f]">
-                      {t('Your destination')}
-                    </p>
-                    <p className="mt-1 font-serif text-xl">Nyamirambo / Kivugiza</p>
-                    <p className="mt-0.5 text-xs text-stone-200">KN 288 St, Kigali, Rwanda</p>
-                    <p className="mt-1 text-xs text-stone-400">Plus Code: 227V+FJ Kigali</p>
-                  </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d8c28f]">
-                      {t('Direct Reservation')}
-                    </p>
-                    <p className="mt-1 font-serif text-xl">{t('Flexible Stays')}</p>
-                    <p className="mt-1 text-xs text-stone-300">
-                      {t('Reserve online or contact our reception team directly')}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <a
-                    href="https://maps.google.com/?q=227V%2BFJ+Kigali"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#bda06b] px-6 py-3 text-sm font-semibold text-[#18251d] transition hover:bg-[#dfcc9f]"
-                  >
-                    <MapPin size={16} /> {t('Get directions')}
-                  </a>
-                  <a
-                    href="https://wa.me/250796899937"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-6 py-3 text-sm font-medium text-white transition hover:bg-white/15"
-                  >
-                    <MessageCircle size={16} /> WhatsApp +250 796 899 937
-                  </a>
-                </div>
-              </Reveal>
+          {/* LOCATION & ADDRESS SECTION (bg-slate-50, white card container) */}
+          <section id="location" className="scroll-mt-24 border-t border-slate-100 bg-slate-50 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div className="mx-auto max-w-7xl rounded-2xl border border-slate-100 bg-white p-6 shadow-lg sm:p-10 lg:p-12">
+              <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+                <Reveal>
+                  <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
+                    {t('Find your way')}
+                  </p>
+                  <h2 className="mt-2 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl">
+                    {t('A Kigali welcome awaits in Nyamirambo / Kivugiza.')}
+                  </h2>
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
+                    {t(
+                      'Find Silent Villa in Nyamirambo / Kivugiza on KN 288 St in Kigali, or use our Google Maps Plus Code (227V+FJ Kigali) to navigate directly to the guesthouse.',
+                    )}
+                  </p>
 
-              <Reveal delay={0.1}>
-                <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#18251d] p-2 shadow-2xl">
-                  <iframe
-                    title="Silent Villa Nyamirambo Kivugiza Kigali Map"
-                    src="https://www.google.com/maps?q=227V%2BFJ+Kigali&output=embed"
-                    className="h-72 w-full rounded-2xl border-0 sm:h-96"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-              </Reveal>
+                  <div className="mt-7 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-brand-teal">
+                        {t('Your destination')}
+                      </p>
+                      <p className="mt-1 font-manrope text-lg font-medium text-slate-900">
+                        Nyamirambo / Kivugiza
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-600">KN 288 St, Kigali, Rwanda</p>
+                      <p className="mt-1 text-xs text-slate-500">Plus Code: 227V+FJ Kigali</p>
+                    </div>
+                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                      <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-brand-teal">
+                        {t('Direct Reservation')}
+                      </p>
+                      <p className="mt-1 font-manrope text-lg font-medium text-slate-900">
+                        {t('Flexible Stays')}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-600">
+                        {t('Reserve online or contact our reception team directly')}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    <a
+                      href="https://maps.google.com/?q=227V%2BFJ+Kigali"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-teal px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+                    >
+                      <MapPin size={16} /> {t('Get directions')}
+                    </a>
+                    <a
+                      href="https://wa.me/250796899937"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-teal px-6 py-3 text-sm font-semibold text-brand-teal transition hover:bg-brand-teal/10"
+                    >
+                      <MessageCircle size={16} /> WhatsApp +250 796 899 937
+                    </a>
+                  </div>
+                </Reveal>
+
+                <Reveal delay={0.1}>
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-sm">
+                    <iframe
+                      title="Silent Villa Nyamirambo Kivugiza Kigali Map"
+                      src="https://www.google.com/maps?q=227V%2BFJ+Kigali&output=embed"
+                      className="h-72 w-full border-0 sm:h-96"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                </Reveal>
+              </div>
             </div>
           </section>
 
@@ -1352,52 +1414,56 @@ function VillaSite() {
         </main>
       )}
 
-      <footer className="border-t border-white/10 bg-[#15221a] px-4 pb-28 pt-14 text-stone-200 sm:px-6 sm:py-16 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
+      {/* DARK NAVY FOOTER (#0B132B) MATCHING LUMA & LUA */}
+      <footer className="relative overflow-hidden bg-brand-navy px-4 pb-28 pt-14 text-gray-300 sm:px-6 sm:py-16 lg:px-8">
+        <img
+          src="/media/room-1.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10 mix-blend-luminosity"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-navy via-brand-navy/90 to-brand-navy/95" />
+
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <div className="grid gap-10 md:grid-cols-4">
+            <div className="md:col-span-2">
               <BrandLogo variant="dark" size="lg" showTagline />
-              <p className="mt-5 max-w-xs text-sm leading-relaxed text-stone-300">
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-gray-300">
                 {t('Guest rooms in Nyamirambo / Kivugiza, Kigali. Choose a room and book directly with Silent Villa.')}
               </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a
+                  href="https://wa.me/250796899937"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-brand-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-teal-hover"
+                >
+                  <MessageCircle size={16} /> WhatsApp · 0796 899 937
+                </a>
+                <Link
+                  to="/book"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                >
+                  {t('Book your stay')}
+                </Link>
+              </div>
             </div>
 
             <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-[#cdb782]">Explore</p>
-              <ul className="mt-5 space-y-3 text-sm text-stone-300">
-                <li>
-                  <Link to="/" className="transition hover:text-white">
-                    Home
-                  </Link>
+              <p className="font-manrope text-base font-semibold text-white">{t('Contact')}</p>
+              <ul className="mt-4 space-y-3 text-sm text-gray-300">
+                <li className="flex items-start gap-2.5">
+                  <MapPin size={16} className="mt-0.5 shrink-0 text-brand-teal" />
+                  <span>Nyamirambo / Kivugiza · KN 288 St, Kigali (227V+FJ)</span>
                 </li>
-                <li>
-                  <Link to="/rooms" className="transition hover:text-white">
-                    Rooms
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/gallery" className="transition hover:text-white">
-                    Gallery
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/book" className="transition hover:text-white">
-                    Book a room
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-[#cdb782]">Contact & location</p>
-              <ul className="mt-5 space-y-3 text-sm text-stone-300">
-                <li>Nyamirambo / Kivugiza · KN 288 St, Kigali (227V+FJ)</li>
-                <li>
+                <li className="flex items-center gap-2.5">
+                  <Phone size={16} className="shrink-0 text-brand-teal" />
                   <a href="tel:+250796899937" className="transition hover:text-white">
-                    0796 899 937
+                    +250 796 899 937
                   </a>
                 </li>
-                <li>
+                <li className="flex items-center gap-2.5">
+                  <MessageCircle size={16} className="shrink-0 text-brand-teal" />
                   <a
                     href="https://wa.me/250796899937"
                     target="_blank"
@@ -1407,6 +1473,32 @@ function VillaSite() {
                     WhatsApp
                   </a>
                 </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-manrope text-base font-semibold text-white">{t('Quick Links')}</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-gray-300">
+                <li>
+                  <Link to="/" className="transition hover:text-white">
+                    {t('Home')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/rooms" className="transition hover:text-white">
+                    {t('Rooms')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/gallery" className="transition hover:text-white">
+                    {t('Gallery')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/book" className="transition hover:text-white">
+                    {t('Book a room')}
+                  </Link>
+                </li>
                 <li>
                   <a
                     href="https://maps.google.com/?q=227V%2BFJ+Kigali"
@@ -1414,25 +1506,28 @@ function VillaSite() {
                     rel="noreferrer"
                     className="transition hover:text-white"
                   >
-                    Get directions
+                    {t('Get directions')}
                   </a>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-stone-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-3 border-t border-gray-800 pt-8 text-sm text-gray-400 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Silent Villa Guest House · Nyamirambo / Kivugiza, Kigali.</p>
-            <div className="inline-flex items-center gap-2 text-[#cdb782]">
-              <Phone size={15} />
-              <a href="tel:+250796899937" className="transition hover:text-white">
-                Call to enquire
+            <div className="flex items-center gap-5">
+              <Link to="/admin" className="inline-flex items-center gap-1.5 text-gray-400 transition hover:text-white">
+                <Lock size={13} /> {t('Staff Login')}
+              </Link>
+              <a href="tel:+250796899937" className="inline-flex items-center gap-1.5 text-brand-teal transition hover:text-white">
+                <Phone size={14} /> {t('Call to enquire')}
               </a>
             </div>
           </div>
         </div>
       </footer>
 
+      {/* Mobile Floating Quick Contact Bar */}
       <AnimatePresence>
         {isScrolled && !mobileMenuOpen && selectedImage === null && (
           <motion.div
@@ -1444,22 +1539,22 @@ function VillaSite() {
           >
             <nav
               aria-label="Quick contact"
-              className="pointer-events-auto mx-auto flex max-w-lg gap-2 rounded-2xl border border-white/10 bg-[#18251d]/95 p-2 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+              className="pointer-events-auto mx-auto flex max-w-lg gap-2 rounded-xl border border-slate-200 bg-white/95 p-2 shadow-xl backdrop-blur-xl"
             >
               <a
                 href="https://wa.me/250796899937"
                 target="_blank"
                 rel="noreferrer"
-                className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-[#236c50] px-3 text-white transition hover:bg-[#2c805e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-navy px-3 text-white transition hover:bg-slate-800"
               >
-                <MessageCircle size={19} strokeWidth={1.8} />
-                <span className="text-sm font-medium">WhatsApp</span>
+                <MessageCircle size={18} strokeWidth={1.8} className="text-brand-teal" />
+                <span className="text-sm font-semibold">WhatsApp</span>
               </a>
               <a
                 href="tel:+250796899937"
-                className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl bg-[#bda06b] px-3 text-[#18251d] transition hover:bg-[#d8c28f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-teal px-3 text-white transition hover:bg-brand-teal-hover"
               >
-                <Phone size={18} strokeWidth={1.8} />
+                <Phone size={17} strokeWidth={1.8} />
                 <span className="text-sm font-semibold">Call · 0796 899 937</span>
               </a>
             </nav>
@@ -1467,6 +1562,7 @@ function VillaSite() {
         )}
       </AnimatePresence>
 
+      {/* Gallery Lightbox Modal */}
       <AnimatePresence>
         {selectedImage !== null && gallery[selectedImage] && (
           <motion.div
@@ -1476,20 +1572,20 @@ function VillaSite() {
             role="dialog"
             aria-modal="true"
             aria-label="Photo gallery"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#15221a]/88 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-navy/90 p-4 backdrop-blur-md"
             onClick={() => setSelectedImage(null)}
           >
             <motion.div
               initial={shouldReduceMotion ? false : { scale: 0.96, opacity: 0 }}
               animate={shouldReduceMotion ? {} : { scale: 1, opacity: 1 }}
               exit={shouldReduceMotion ? {} : { scale: 0.96, opacity: 0 }}
-              className="relative w-full max-w-4xl overflow-hidden rounded-[1.75rem] border border-white/15 bg-stone-900 shadow-2xl"
+              className="relative w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-2xl"
               onClick={(event) => event.stopPropagation()}
             >
               <button
                 type="button"
                 aria-label="Close image"
-                className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#18251d]/80 text-white backdrop-blur-sm transition hover:bg-[#18251d]"
+                className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900/80 text-white backdrop-blur-sm transition hover:bg-slate-900"
                 onClick={() => setSelectedImage(null)}
               >
                 <X size={18} />
@@ -1501,10 +1597,10 @@ function VillaSite() {
                 className="h-[70vh] w-full bg-black object-contain"
               />
 
-              <div className="flex items-center justify-between gap-4 bg-stone-950 px-5 py-3.5 text-sm text-stone-200">
+              <div className="flex items-center justify-between gap-4 bg-brand-navy px-5 py-3.5 text-sm text-slate-200">
                 <p>
                   {gallery[selectedImage].title}
-                  <span className="ml-2 text-xs text-stone-500">
+                  <span className="ml-2 text-xs text-slate-400">
                     {String(selectedImage + 1).padStart(2, '0')} / {gallery.length}
                   </span>
                 </p>
@@ -1512,7 +1608,7 @@ function VillaSite() {
                   <button
                     type="button"
                     aria-label="Previous image"
-                    className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs transition hover:bg-white/10"
+                    className="rounded-lg border border-white/15 px-3.5 py-1.5 text-xs transition hover:bg-white/10"
                     onClick={() =>
                       setSelectedImage((current) =>
                         current === null ? 0 : (current - 1 + gallery.length) % gallery.length,
@@ -1524,7 +1620,7 @@ function VillaSite() {
                   <button
                     type="button"
                     aria-label="Next image"
-                    className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs transition hover:bg-white/10"
+                    className="rounded-lg border border-white/15 px-3.5 py-1.5 text-xs transition hover:bg-white/10"
                     onClick={() =>
                       setSelectedImage((current) => (current === null ? 0 : (current + 1) % gallery.length))
                     }
@@ -1544,7 +1640,17 @@ function VillaSite() {
 export default function App() {
   const location = useLocation()
   const currentPath = location.pathname.replace(/\/+$/, '') || '/'
-  if (currentPath === '/admin') return <AdminDashboard />
-  if (currentPath === '/book') return <BookingPage />
+  if (currentPath === '/admin')
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <AdminDashboard />
+      </Suspense>
+    )
+  if (currentPath === '/book')
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <BookingPage />
+      </Suspense>
+    )
   return <VillaSite />
 }
