@@ -1080,24 +1080,24 @@ function VillaSite() {
                 )}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <div className="mx-auto mt-8 grid w-full max-w-md grid-cols-2 gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center">
                 <a
                   href="#rooms"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-teal-hover"
+                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-teal px-4 py-3 text-xs font-semibold text-white shadow-lg transition hover:bg-brand-teal-hover sm:col-auto sm:px-6 sm:text-sm"
                 >
                   <BedDouble size={16} /> {t('Explore rooms')}
                 </a>
                 <Link
                   to="/book"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-2 py-3 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:gap-2 sm:px-6 sm:text-sm"
                 >
-                  <CalendarDays size={16} /> {t('Book your stay')}
+                  <CalendarDays size={16} className="shrink-0" /> {t('Book your stay')}
                 </Link>
                 <a
                   href="tel:+250796899937"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-2 py-3 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:gap-2 sm:px-6 sm:text-sm"
                 >
-                  <Phone size={15} /> {t('Call to enquire')}
+                  <Phone size={15} className="shrink-0" /> {t('Call to enquire')}
                 </a>
               </div>
             </motion.div>
