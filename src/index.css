@@ -89,11 +89,14 @@ video {
   max-width: 100%;
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
+@layer base {
+  /* Must live in the base layer so Tailwind text-*/font-* utilities can still override it. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 }
 
 ::selection {

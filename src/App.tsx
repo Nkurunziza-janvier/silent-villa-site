@@ -168,7 +168,7 @@ function RoomsPage() {
 
         <div className="relative z-10 mx-auto max-w-3xl">
           <Reveal>
-            <h1 className="font-manrope text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            <h1 className="font-manrope text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
               {t('Make yourself')} {t('at home.')}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -192,7 +192,7 @@ function RoomsPage() {
               <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                 {t('Find your fit')}
               </p>
-              <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+              <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                 {t('Rooms made for rest.')}
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
@@ -291,7 +291,7 @@ function GalleryPage({
 
         <div className="relative z-10 mx-auto max-w-3xl">
           <Reveal>
-            <h1 className="font-manrope text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            <h1 className="font-manrope text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
               {t('A glimpse of')} {t('your stay.')}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -448,7 +448,7 @@ function ReviewsSection() {
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">{t('Guest stories')}</p>
-            <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+            <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
               {t('Loved by our guests.')}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -589,7 +589,7 @@ function FaqSection() {
           <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
             {t('A little help')}
           </p>
-          <h2 className="mt-2 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl">
+          <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
             {t('Your questions, answered.')}
           </h2>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -1066,7 +1066,7 @@ function VillaSite() {
               transition={{ duration: 0.7, ease: 'easeOut' }}
               className="mx-auto max-w-4xl"
             >
-              <h1 className="font-manrope text-4xl font-bold tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
+              <h1 className="font-manrope text-3xl font-bold tracking-tight text-white drop-shadow-md sm:text-6xl lg:text-7xl">
                 Silent Villa
               </h1>
 
@@ -1182,7 +1182,7 @@ function VillaSite() {
                 <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                   {t('Where comfort meets silence')}
                 </p>
-                <h2 className="mt-3 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                <h2 className="mt-3 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                   {t('A stay made for Kigali.')}
                 </h2>
                 <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -1240,7 +1240,7 @@ function VillaSite() {
                 <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                   {t('Find your fit')}
                 </p>
-                <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+                <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                   {t('Available rooms')}
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -1343,7 +1343,7 @@ function VillaSite() {
                 <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                   {t('Made for your kind of stay')}
                 </p>
-                <h2 className="mt-2 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                   <span className="block">{t('Stay a night.')}</span>
                   <span className="block">{t('Stay a while.')}</span>
                 </h2>
@@ -1393,7 +1393,7 @@ function VillaSite() {
                   <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                     {t('A look around')}
                   </p>
-                  <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+                  <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                     {t('See Silent Villa for yourself.')}
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -1455,13 +1455,13 @@ function VillaSite() {
                   <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                     {t('A glimpse inside')}
                   </p>
-                  <h2 className="mt-2 font-manrope text-3xl font-normal text-slate-900 sm:text-4xl">
+                  <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                     {t('Made for the moments in between.')}
                   </h2>
                 </div>
                 <Link
                   to="/gallery"
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
                 >
                   {t('Explore the full gallery')} <ArrowRight size={15} />
                 </Link>
@@ -1515,7 +1515,7 @@ function VillaSite() {
                   <p className="text-xs font-bold uppercase tracking-[2px] text-brand-teal">
                     {t('Find your way')}
                   </p>
-                  <h2 className="mt-2 font-manrope text-3xl font-normal leading-tight text-slate-900 sm:text-4xl">
+                  <h2 className="mt-2 font-manrope text-2xl font-normal leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
                     {t('A Kigali welcome awaits in Nyamirambo / Kivugiza.')}
                   </h2>
                   <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
