@@ -1809,8 +1809,8 @@ export default function App() {
   const [bootPhase, setBootPhase] = useState<'visible' | 'leaving' | 'done'>('visible')
 
   useEffect(() => {
-    const leaveTimer = window.setTimeout(() => setBootPhase('leaving'), 1300)
-    const doneTimer = window.setTimeout(() => setBootPhase('done'), 1800)
+    const leaveTimer = window.setTimeout(() => setBootPhase('leaving'), 4000)
+    const doneTimer = window.setTimeout(() => setBootPhase('done'), 4500)
     return () => {
       window.clearTimeout(leaveTimer)
       window.clearTimeout(doneTimer)
